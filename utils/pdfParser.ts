@@ -2,7 +2,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 
 // Set the workerSrc to ensure pdf.js can load its worker script from the CDN.
 // This is crucial for performance and to avoid blocking the main thread.
-const WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+const WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
 
 /**
