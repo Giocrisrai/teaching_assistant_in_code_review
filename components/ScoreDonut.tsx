@@ -20,8 +20,8 @@ export const ScoreDonut: React.FC<ScoreDonutProps> = ({
   const textColorClass = getScoreColorClass(score);
 
   return (
-    <div className="relative" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <div className="relative" style={{ width: size, height: size }} role="img" aria-label={`Puntaje general: ${score.toFixed(1)} de 100`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         {/* Círculo de fondo */}
         <circle
           cx={size / 2}
@@ -48,7 +48,7 @@ export const ScoreDonut: React.FC<ScoreDonutProps> = ({
           }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
         <span className={`text-3xl font-bold ${textColorClass}`}>{score.toFixed(1)}</span>
         <span className="text-xs text-gray-400">/ 100</span>
       </div>

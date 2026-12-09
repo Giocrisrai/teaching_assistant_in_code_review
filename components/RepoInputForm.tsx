@@ -104,7 +104,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
     <form onSubmit={handleSubmit} className="space-y-6 bg-gray-900/40 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-gray-700/80 shadow-2xl shadow-cyan-900/10">
       
       <div>
-        <div className="flex justify-center bg-gray-800/60 p-1 rounded-full">
+        <div role="group" aria-label="Fuente de la entrega" className="flex justify-center bg-gray-800/60 p-1 rounded-full">
            <TabButton
             label="Subir .ZIP"
             icon={<ZipIcon className="h-5 w-5 mr-2" />}
@@ -155,7 +155,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
       />
 
       <div>
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex justify-between items-center gap-3 mb-2">
             <label htmlFor="rubric" className="block text-sm font-medium text-gray-300">
                 Rúbrica de Evaluación
             </label>
@@ -165,7 +165,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
                 onChange={handleRubricSelectionChange}
                 disabled={isLoading}
                 aria-label="Seleccionar plantilla de rúbrica"
-                className="rounded-md border-gray-600 bg-gray-800/80 py-1 px-2 text-gray-200 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 sm:text-sm text-xs"
+                className="min-h-[40px] max-w-[60%] rounded-md border border-gray-600 bg-gray-800/80 py-1 px-2 text-gray-200 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 sm:text-sm text-xs"
             >
                 {PREDEFINED_RUBRICS.map(r => (
                     <option key={r.name} value={r.name}>{r.name}</option>
@@ -191,7 +191,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
         <button
           type="submit"
           disabled={isSubmitDisabled}
-          className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105"
+          className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 focus-visible:ring-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform motion-safe:hover:scale-105"
         >
           {isLoading ? 'Analizando...' : (analysisSource === 'github' ? 'Analizar Repositorio' : 'Analizar Archivo .ZIP')}
         </button>
@@ -207,12 +207,13 @@ const TabButton: React.FC<{ label: string; icon: React.ReactNode; isActive: bool
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`flex-1 flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-full
+    aria-pressed={isActive}
+    className={`flex-1 flex items-center justify-center min-h-[44px] px-4 py-2 text-sm font-semibold rounded-full
       ${isActive
-        ? 'bg-cyan-500 text-white shadow'
+        ? 'bg-cyan-500 text-gray-950 shadow'
         : 'text-gray-300 hover:bg-white/5'
       }
-      focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-cyan-500 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed`}
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-800 focus-visible:ring-cyan-400 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed`}
   >
     {icon}
     {label}
@@ -263,14 +264,14 @@ const GitHubInputFields: React.FC<any> = ({ repoUrl, setRepoUrl, githubToken, se
         />
         <button
           type="button"
-          className="absolute inset-y-0 right-0 flex items-center pr-3"
+          className="absolute inset-y-0 right-0 flex items-center justify-center w-11 rounded-r-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           onClick={() => setShowToken(!showToken)}
           aria-label={showToken ? 'Ocultar token' : 'Mostrar token'}
         >
           {showToken ? <EyeOffIcon className="h-5 w-5 text-gray-400 hover:text-gray-200" /> : <EyeIcon className="h-5 w-5 text-gray-400 hover:text-gray-200" />}
         </button>
       </div>
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-2 text-xs text-gray-400">
         Requerido para repositorios privados. Recomendado para repositorios públicos para evitar límites de la API.
       </p>
     </div>
@@ -279,7 +280,7 @@ const GitHubInputFields: React.FC<any> = ({ repoUrl, setRepoUrl, githubToken, se
 
 const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, isDragging, onDragEnter, onDragLeave, onDragOver, onDrop, onFileChange }) => (
   <div>
-    <label className="block text-sm font-medium text-gray-300 mb-2">
+    <label htmlFor="file-upload" className="block text-sm font-medium text-gray-300 mb-2">
       Archivo del Proyecto (.zip)
     </label>
     <div
@@ -296,12 +297,12 @@ const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, 
             <>
                 <ZipIcon className="mx-auto h-12 w-12 text-cyan-400" />
                 <p className="text-sm text-gray-300 font-semibold">{archiveFile.name}</p>
-                <p className="text-xs text-gray-500">{(archiveFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                <p className="text-xs text-gray-400">{(archiveFile.size / 1024 / 1024).toFixed(2)} MB</p>
                 <button
                     type="button"
                     onClick={() => setArchiveFile(null)}
                     disabled={isLoading}
-                    className="text-xs text-red-400 hover:text-red-300 disabled:opacity-50"
+                    className="min-h-[40px] px-3 text-xs text-red-300 hover:text-red-200 disabled:opacity-50 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
                     Quitar archivo
                 </button>
@@ -309,17 +310,17 @@ const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, 
         ) : (
             <>
                 <UploadIcon className="mx-auto h-12 w-12 text-gray-500" />
-                <div className="flex text-sm text-gray-400">
+                <div className="flex flex-wrap justify-center items-center text-sm text-gray-400">
                   <label
                     htmlFor="file-upload"
-                    className="relative cursor-pointer rounded-md font-medium text-cyan-400 hover:text-cyan-300 focus-within:outline-none"
+                    className="relative inline-block py-2.5 px-1 -my-2.5 cursor-pointer rounded-md font-medium text-cyan-400 hover:text-cyan-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-cyan-400 focus-within:ring-offset-2 focus-within:ring-offset-gray-900"
                   >
                     <span>Sube un archivo .ZIP</span>
                     <input id="file-upload" name="file-upload" type="file" className="sr-only" accept=".zip,application/zip,application/x-zip-compressed" onChange={(e) => onFileChange(e.target.files)} disabled={isLoading} />
                   </label>
                   <p className="pl-1">o arrástralo y suéltalo aquí</p>
                 </div>
-                <p className="text-xs text-gray-500">Método recomendado y más robusto</p>
+                <p className="text-xs text-gray-400">Método recomendado y más robusto</p>
             </>
         )}
       </div>
@@ -369,7 +370,7 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-300 mb-2">
+      <label htmlFor="supplementary-file-upload" className="block text-sm font-medium text-gray-300 mb-2">
         Archivos Complementarios (Opcional)
       </label>
       <div
@@ -380,25 +381,25 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
       >
         <div className="space-y-1 text-center">
           <UploadIcon className="mx-auto h-12 w-12 text-gray-500" />
-          <div className="flex text-sm text-gray-400">
-            <label htmlFor="supplementary-file-upload" className="relative cursor-pointer rounded-md font-medium text-cyan-400 hover:text-cyan-300 focus-within:outline-none">
+          <div className="flex flex-wrap justify-center items-center text-sm text-gray-400">
+            <label htmlFor="supplementary-file-upload" className="relative inline-block py-2.5 px-1 -my-2.5 cursor-pointer rounded-md font-medium text-cyan-400 hover:text-cyan-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-cyan-400 focus-within:ring-offset-2 focus-within:ring-offset-gray-900">
               <span>Sube tus archivos</span>
               <input id="supplementary-file-upload" name="supplementary-file-upload" type="file" className="sr-only" multiple accept=".pdf,.docx,.pptx" onChange={(e) => handleFilesChange(e.target.files)} disabled={isLoading} />
             </label>
             <p className="pl-1">o arrástralos y suéltalos aquí</p>
           </div>
-          <p className="text-xs text-gray-500">Soporta PDF, DOCX, y PPTX</p>
+          <p className="text-xs text-gray-400">Soporta PDF, DOCX, y PPTX</p>
         </div>
       </div>
       {files.length > 0 && (
         <div className="mt-4 space-y-2">
           {files.map(file => (
             <div key={file.name} className="flex items-center justify-between bg-gray-800/60 p-2 rounded-md">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {getFileIcon(file.name)}
                 <span className="text-sm text-gray-300 truncate">{file.name}</span>
               </div>
-              <button type="button" onClick={() => handleRemoveFile(file.name)} disabled={isLoading} className="text-gray-500 hover:text-red-400 disabled:opacity-50">
+              <button type="button" onClick={() => handleRemoveFile(file.name)} disabled={isLoading} aria-label={`Quitar ${file.name}`} className="shrink-0 flex items-center justify-center w-10 h-10 rounded text-gray-400 hover:text-red-400 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
                 <XIcon className="w-5 h-5" />
               </button>
             </div>

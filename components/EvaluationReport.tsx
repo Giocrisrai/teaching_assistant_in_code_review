@@ -89,25 +89,25 @@ export const EvaluationReport: React.FC<EvaluationReportProps> = ({ result, repo
     <div className="mt-12">
       <div className="bg-gray-900/40 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-gray-700/80">
         <div className="flex flex-col md:flex-row justify-between items-start gap-4 border-b border-gray-700 pb-6 mb-6">
-            <div>
+            <div className="min-w-0">
                 <h2 className="text-3xl font-bold text-white">Reporte de Evaluación</h2>
-                <p className="text-gray-400">Repositorio: <span className="font-semibold text-cyan-400">{repoName}</span></p>
+                <p className="text-gray-400 break-words">Repositorio: <span className="font-semibold text-cyan-400">{repoName}</span></p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
                 {isEditing ? (
                      <>
-                        <button onClick={handleSaveChanges} className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md transition-colors">
+                        <button type="button" onClick={handleSaveChanges} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-white bg-green-700 hover:bg-green-800 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
                             <SaveIcon className="w-4 h-4" /> Guardar Cambios
                         </button>
-                        <button onClick={handleCancelChanges} className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-500 rounded-md transition-colors">
+                        <button type="button" onClick={handleCancelChanges} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-500 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
                             <XIcon className="w-4 h-4" /> Cancelar
                         </button>
                     </>
                 ) : (
                     <>
                         <ActionButton onClick={() => setIsEditing(true)} icon={<PencilSquareIcon className="w-4 h-4" />} label="Editar" />
-                        <ActionButton onClick={handleDownloadMarkdown} icon={<MarkdownIcon className="w-4 h-4" />} label=".md" />
-                        <ActionButton onClick={handleDownloadPdf} icon={<DownloadIcon className="w-4 h-4" />} label=".pdf" />
+                        <ActionButton onClick={handleDownloadMarkdown} icon={<MarkdownIcon className="w-4 h-4" />} label=".md" ariaLabel="Descargar informe en Markdown (.md)" />
+                        <ActionButton onClick={handleDownloadPdf} icon={<DownloadIcon className="w-4 h-4" />} label=".pdf" ariaLabel="Descargar informe en PDF" />
                     </>
                 )}
             </div>
@@ -155,8 +155,8 @@ export const EvaluationReport: React.FC<EvaluationReportProps> = ({ result, repo
   );
 };
 
-const ActionButton: React.FC<{onClick: () => void; icon: React.ReactNode; label: string}> = ({ onClick, icon, label }) => (
-    <button onClick={onClick} className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-200 bg-gray-700/50 hover:bg-gray-700 rounded-md transition-colors border border-gray-600">
+const ActionButton: React.FC<{onClick: () => void; icon: React.ReactNode; label: string; ariaLabel?: string}> = ({ onClick, icon, label, ariaLabel }) => (
+    <button type="button" onClick={onClick} aria-label={ariaLabel} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-gray-200 bg-gray-700/50 hover:bg-gray-700 rounded-md transition-colors border border-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
         {icon} {label}
     </button>
 );
@@ -164,9 +164,10 @@ const ActionButton: React.FC<{onClick: () => void; icon: React.ReactNode; label:
 const SummaryCard: React.FC<{title: string; content: string; isEditing: boolean; onChange: (value: string) => void}> = ({ title, content, isEditing, onChange }) => {
     return (
         <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/70">
-            <h4 className="font-semibold text-gray-200 mb-2">{title}</h4>
+            <h3 className="font-semibold text-gray-200 mb-2">{title}</h3>
             {isEditing ? (
                 <textarea
+                    aria-label={title}
                     value={content}
                     onChange={(e) => onChange(e.target.value)}
                     rows={8}

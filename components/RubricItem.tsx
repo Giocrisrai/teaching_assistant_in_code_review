@@ -27,13 +27,14 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
 
 
   return (
-    <div className={`bg-gray-900/50 border border-gray-700/80 rounded-lg p-4 transition-all duration-300 ${isEditing ? 'ring-2 ring-cyan-500/50' : 'hover:bg-gray-800/50 hover:border-gray-600 hover:scale-[1.01]'}`}>
+    <div className={`bg-gray-900/50 border border-gray-700/80 rounded-lg p-4 transition-all duration-300 ${isEditing ? 'ring-2 ring-cyan-500/50' : 'hover:bg-gray-800/50 hover:border-gray-600 motion-safe:hover:scale-[1.01]'}`}>
       <div className="flex justify-between items-start gap-4">
         <h4 className="text-lg font-semibold text-gray-100 flex-1">{item.criterion}</h4>
         <div className="flex-shrink-0 flex items-center">
           {isEditing ? (
              <input
               type="number"
+              aria-label={`Puntaje de ${item.criterion}`}
               value={item.score}
               onChange={handleScoreInputChange}
               min="0"
@@ -43,12 +44,13 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
           ) : (
              <span className={`text-2xl font-bold ${scoreColor}`}>{item.score}</span>
           )}
-          <span className="text-sm text-gray-500 ml-1"> / 100</span>
+          <span className="text-sm text-gray-400 ml-1"> / 100</span>
         </div>
       </div>
       <div className="mt-3">
          {isEditing ? (
             <textarea
+                aria-label={`Retroalimentación de ${item.criterion}`}
                 value={item.feedback}
                 onChange={handleFeedbackChange}
                 rows={6}

@@ -3,13 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Revisor de Código con IA</title>
+    <title>Revisor de Código con IA — evalúa código con rúbrica y Gemini</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14l9-5-9-5-9 5 9 5z'/%3E%3Cpath d='M12 14l6.16-3.422A12.083 12.083 0 0112 21a12.083 12.083 0 01-6.16-10.422L12 14z'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#030712" />
     <meta name="description" content="Evalúa código de estudiantes contra una rúbrica con IA: puntaje por criterio, retroalimentación y nota en escala chilena. Demo pública sin clave." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="AI Code Reviewer — rubric-based grading of student code" />
     <meta property="og:description" content="Open-source web app that grades student code against a rubric with Google Gemini. The public demo shows a full sample report, no API key needed." />
     <meta property="og:url" content="https://giocrisrai.github.io/teaching_assistant_in_code_review/" />
     <meta property="og:image" content="https://giocrisrai.github.io/teaching_assistant_in_code_review/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AI Code Reviewer: informe de ejemplo con puntaje general y nota final" />
     <meta name="twitter:card" content="summary_large_image" />
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     <script type="module" src="/index.tsx" defer></script>
@@ -45,6 +50,10 @@
       }
       .animate-fade-in-up {
         animation: fadeInUp 0.5s ease-out forwards;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .animate-fade-in-up { animation: none; }
+        html { scroll-behavior: auto; }
       }
     </style>
   </head>
