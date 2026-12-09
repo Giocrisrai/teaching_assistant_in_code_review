@@ -5,3 +5,7 @@ allowBuilds:
   canvas: false
   core-js: false
   protobufjs: false
+
+# Parche de seguridad (GHSA, CPU por selectores planos): dependencia transitiva de @tailwindcss/typography.
+overrides:
+  postcss-selector-parser: ">=6.1.5 <7"
