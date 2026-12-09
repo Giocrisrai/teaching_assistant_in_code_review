@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import type { GoogleGenAI } from "@google/genai";
 import type { GitHubFile, EvaluationResult } from '../types';
 import { msgs, type Lang } from '../i18n/language';
 
@@ -8,12 +8,16 @@ let aiClient: GoogleGenAI | null = null;
 /** Indica si la aplicación se compiló con una clave de Gemini. */
 export const hasGeminiKey = (): boolean => Boolean(process.env.API_KEY);
 
+/** Descarga el SDK de Gemini la primera vez que se usa: no hace falta para la demo. */
+const loadSdk = () => import("@google/genai");
+
 /** Crea el cliente al primer uso, para que la app cargue aunque no haya clave (modo demo). */
-function getAi(): GoogleGenAI {
+async function getAi(): Promise<GoogleGenAI> {
     if (!hasGeminiKey()) {
         throw new Error(msgs().errors.noKey);
     }
     if (!aiClient) {
+        const { GoogleGenAI } = await loadSdk();
         aiClient = new GoogleGenAI({ apiKey: process.env.API_KEY });
     }
     return aiClient;
@@ -57,7 +61,9 @@ ${JSON.stringify(filePaths, null, 2)}
 Ahora, selecciona los archivos más críticos y devuelve el resultado en el formato JSON especificado.`;
 
     try {
-        const response = await getAi().models.generateContent({
+        const ai = await getAi();
+        const { Type } = await loadSdk();
+        const response = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
             contents: prompt,
             config: {
@@ -125,7 +131,7 @@ ${fileContents}
 Genera un resumen técnico en formato Markdown.`;
 
     try {
-        const response = await getAi().models.generateContent({
+        const response = await (await getAi()).models.generateContent({
             model: 'gemini-2.5-flash',
             contents: prompt,
             config: {
@@ -287,7 +293,7 @@ Por favor, evalúa el proyecto basándote en la rúbrica y los resúmenes de los
   const fullPrompt = `${systemInstruction}\n\n${userPrompt}${REPORT_LANGUAGE_INSTRUCTION[reportLanguage]}`;
 
   try {
-    const response = await getAi().models.generateContent({
+    const response = await (await getAi()).models.generateContent({
       model: 'gemini-2.5-flash',
       contents: fullPrompt,
       config: {

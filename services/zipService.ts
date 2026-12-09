@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { msgs } from '../i18n/language';
 import type { GitHubFile } from '../types';
 import { RELEVANT_EXTENSIONS, IGNORED_PATTERNS } from '../constants';
@@ -13,6 +12,8 @@ import { parseAndFormatNotebook } from '../utils/notebookParser';
  */
 export async function extractFilesFromZip(zipFile: File): Promise<{ files: GitHubFile[], repoName: string, envFileWarning: string }> {
   try {
+    // JSZip se descarga solo cuando se analiza un .zip.
+    const { default: JSZip } = await import('jszip');
     const jszip = new JSZip();
     const zip = await jszip.loadAsync(zipFile);
     const filePromises: Promise<GitHubFile | null>[] = [];

@@ -1,9 +1,16 @@
-import * as pdfjsLib from 'pdfjs-dist';
-
 // Set the workerSrc to ensure pdf.js can load its worker script from the CDN.
 // This is crucial for performance and to avoid blocking the main thread.
 const WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
-pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+
+// pdf.js pesa cientos de kB: se descarga solo al leer el primer PDF.
+let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null;
+function loadPdfjs() {
+  pdfjsPromise ??= import('pdfjs-dist').then((pdfjsLib) => {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
+    return pdfjsLib;
+  });
+  return pdfjsPromise;
+}
 
 /**
  * Extracts text content from a PDF file buffer.
@@ -12,6 +19,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
  */
 export async function extractTextFromPdf(pdfData: ArrayBuffer): Promise<string> {
   try {
+    const pdfjsLib = await loadPdfjs();
     const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfData) });
     const pdf = await loadingTask.promise;
     let fullText = '';

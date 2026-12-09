@@ -5,7 +5,6 @@ import { RubricItem } from './RubricItem';
 import { FeedbackRenderer } from './FeedbackRenderer';
 import { calculateChileanGrade } from '../utils/gradingScales';
 import { generateMarkdownReport, downloadFile } from '../utils/markdownGenerator';
-import { generatePdfReport } from '../utils/pdfGenerator';
 import { PencilSquareIcon, SaveIcon, DownloadIcon, MarkdownIcon, XIcon } from './icons';
 import { getScoreHexColor } from '../utils/colors';
 import { useI18n } from '../i18n/I18nProvider';
@@ -82,6 +81,8 @@ export const EvaluationReport: React.FC<EvaluationReportProps> = ({ result, repo
         overallScore: calculatedScores.overallScore,
         finalChileanGrade: calculatedScores.finalChileanGrade,
     };
+    // jsPDF (y html2canvas) solo se descargan al pedir el PDF.
+    const { generatePdfReport } = await import('../utils/pdfGenerator');
     await generatePdfReport(finalResult, repoName, t.export);
   }, [editableResult, repoName, calculatedScores, t]);
 

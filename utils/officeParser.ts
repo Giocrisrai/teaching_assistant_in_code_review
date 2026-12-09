@@ -1,5 +1,3 @@
-import JSZip from 'jszip';
-
 // Helper to parse XML and extract text from specified tags
 async function extractTextFromXml(xmlString: string, textNodeTag: string): Promise<string> {
   if (typeof window.DOMParser === 'undefined') {
@@ -27,6 +25,8 @@ async function extractTextFromXml(xmlString: string, textNodeTag: string): Promi
  */
 export async function extractTextFromOfficeXml(fileBuffer: ArrayBuffer, fileName: string): Promise<string> {
   try {
+    // JSZip se descarga solo cuando hay un archivo de Office que leer.
+    const { default: JSZip } = await import('jszip');
     const jszip = new JSZip();
     const zip = await jszip.loadAsync(fileBuffer);
     let combinedText = '';

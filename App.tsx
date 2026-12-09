@@ -1,16 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { DEFAULT_RUBRIC } from './constants';
 import { useEvaluation } from './hooks/useEvaluation';
 
 import { Header } from './components/Header';
 import { RepoInputForm } from './components/RepoInputForm';
 import { Loader } from './components/Loader';
-import { EvaluationReport } from './components/EvaluationReport';
 import { InfoIcon } from './components/icons';
 import type { AnalysisInput, AnalysisSource } from './types';
 import { hasGeminiKey } from './services/geminiService';
 import { useI18n } from './i18n/I18nProvider';
 import { getSampleEvaluation, demoRepoName } from './demo/sampleEvaluation';
+
+// El informe (con marked y DOMPurify) no hace falta en la pantalla de inicio: se
+// descarga mientras se muestra la carga del análisis o del ejemplo.
+let informePromise: Promise<typeof import('./components/EvaluationReport')> | null = null;
+const cargarInforme = () => (informePromise ??= import('./components/EvaluationReport'));
+const EvaluationReport = lazy(() => cargarInforme().then((m) => ({ default: m.EvaluationReport })));
 
 function App() {
   const { t, lang } = useI18n();
@@ -51,7 +56,10 @@ function App() {
     el?.scrollIntoView({ behavior: reducirMovimiento() ? 'auto' : 'smooth', block: 'start' });
 
   useEffect(() => {
-    if (isLoading) desplazar(zonaResultadosRef.current);
+    if (isLoading) {
+      void cargarInforme();
+      desplazar(zonaResultadosRef.current);
+    }
   }, [isLoading]);
 
   useEffect(() => {
@@ -151,7 +159,9 @@ function App() {
                 {t.start.sampleDisclaimer}
               </p>
             )}
-            <EvaluationReport result={evaluationResult} repoName={repoName} />
+            <Suspense fallback={null}>
+              <EvaluationReport result={evaluationResult} repoName={repoName} />
+            </Suspense>
           </div>
         )}
         </div>
