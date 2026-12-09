@@ -16,46 +16,10 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="AI Code Reviewer: sample report with overall score and final grade" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     <script type="module" src="/index.tsx" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-      body {
-        margin: 0;
-        background-color: #030712; /* Corresponds to bg-gray-950 */
-        font-family: 'Inter', sans-serif;
-        background-image: radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.08), transparent 35%),
-                          radial-gradient(circle at 80% 80%, rgba(192, 132, 252, 0.08), transparent 35%);
-      }
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      /* Tailwind Typography dibuja comillas invertidas alrededor del codigo en linea:
-         se quitan y el codigo se muestra como una etiqueta. */
-      .prose code::before, .prose code::after { content: none; }
-      .prose :not(pre) > code {
-        background: rgba(148, 163, 184, 0.16);
-        border-radius: 4px;
-        padding: 0.1em 0.35em;
-        font-weight: 500;
-      }
-      .animate-fade-in-up {
-        animation: fadeInUp 0.5s ease-out forwards;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .animate-fade-in-up { animation: none; }
-        html { scroll-behavior: auto; }
-      }
-    </style>
   </head>
   <body>
     <div id="root"></div>

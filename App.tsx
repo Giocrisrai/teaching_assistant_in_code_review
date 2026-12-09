@@ -95,7 +95,7 @@ function App() {
                 type="button"
                 onClick={loadDemo}
                 disabled={isLoading}
-                className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-gray-950 font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+                className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-gray-950 font-semibold text-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
               >
                 {t.start.viewSample}
               </button>
@@ -128,9 +128,9 @@ function App() {
             ref={errorRef}
             tabIndex={-1}
             role="alert"
-            className="mt-8 p-4 bg-red-900/50 border border-red-700 rounded-lg flex items-start space-x-3 animate-fade-in-up scroll-mt-32 focus:outline-none"
+            className="mt-8 p-4 bg-red-900/50 border border-red-700 rounded-lg flex items-start space-x-3 animate-fade-in-up scroll-mt-32 focus:outline-hidden"
           >
-            <InfoIcon className="w-5 h-5 text-red-400 flex-shrink-0 mt-1" />
+            <InfoIcon className="w-5 h-5 text-red-400 shrink-0 mt-1" />
             <div>
               <h3 className="font-bold text-red-300">{t.status.errorTitle}</h3>
               <p className="text-red-300/90 whitespace-pre-wrap">{error}</p>
@@ -143,7 +143,7 @@ function App() {
             ref={reportRef}
             tabIndex={-1}
             aria-label={t.report.regionLabel}
-            className="animate-fade-in-up scroll-mt-32 focus:outline-none"
+            className="animate-fade-in-up scroll-mt-32 focus:outline-hidden"
             style={{ animationDelay: '200ms' }}
           >
             {isDemo && (
@@ -161,7 +161,7 @@ function App() {
           &copy; {new Date().getFullYear()} {t.footer.credits}{' '}
           <a
             href="https://github.com/Giocrisrai/teaching_assistant_in_code_review"
-            className="inline-block py-3 text-cyan-300 underline underline-offset-2 hover:text-cyan-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded"
+            className="inline-block py-3 text-cyan-300 underline underline-offset-2 hover:text-cyan-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-sm"
           >
             {t.footer.source}
           </a>

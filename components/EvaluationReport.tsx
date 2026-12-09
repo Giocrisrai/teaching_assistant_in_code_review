@@ -93,15 +93,15 @@ export const EvaluationReport: React.FC<EvaluationReportProps> = ({ result, repo
         <div className="flex flex-col md:flex-row justify-between items-start gap-4 border-b border-gray-700 pb-6 mb-6">
             <div className="min-w-0">
                 <h2 className="text-3xl font-bold text-white">{t.report.title}</h2>
-                <p className="text-gray-400 break-words">{t.report.repository} <span className="font-semibold text-cyan-400">{repoName}</span></p>
+                <p className="text-gray-400 wrap-break-word">{t.report.repository} <span className="font-semibold text-cyan-400">{repoName}</span></p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
                 {isEditing ? (
                      <>
-                        <button type="button" onClick={handleSaveChanges} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-white bg-green-700 hover:bg-green-800 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+                        <button type="button" onClick={handleSaveChanges} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-white bg-green-700 hover:bg-green-800 rounded-md transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400">
                             <SaveIcon className="w-4 h-4" /> {t.report.save}
                         </button>
-                        <button type="button" onClick={handleCancelChanges} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-500 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+                        <button type="button" onClick={handleCancelChanges} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-500 rounded-md transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400">
                             <XIcon className="w-4 h-4" /> {t.report.cancel}
                         </button>
                     </>
@@ -158,7 +158,7 @@ export const EvaluationReport: React.FC<EvaluationReportProps> = ({ result, repo
 };
 
 const ActionButton: React.FC<{onClick: () => void; icon: React.ReactNode; label: string; ariaLabel?: string}> = ({ onClick, icon, label, ariaLabel }) => (
-    <button type="button" onClick={onClick} aria-label={ariaLabel} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-gray-200 bg-gray-700/50 hover:bg-gray-700 rounded-md transition-colors border border-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+    <button type="button" onClick={onClick} aria-label={ariaLabel} className="flex items-center gap-2 min-h-[40px] px-3 py-2 text-sm font-medium text-gray-200 bg-gray-700/50 hover:bg-gray-700 rounded-md transition-colors border border-gray-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400">
         {icon} {label}
     </button>
 );
@@ -173,7 +173,7 @@ const SummaryCard: React.FC<{title: string; content: string; isEditing: boolean;
                     value={content}
                     onChange={(e) => onChange(e.target.value)}
                     rows={8}
-                    className="w-full bg-gray-800/80 p-2 rounded-md border border-gray-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 focus:outline-none transition-colors font-sans text-sm text-gray-300"
+                    className="w-full bg-gray-800/80 p-2 rounded-md border border-gray-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 focus:outline-hidden transition-colors font-sans text-sm text-gray-300"
                 />
             ) : (
                 <div className="prose prose-sm prose-invert max-w-none prose-p:text-gray-300">

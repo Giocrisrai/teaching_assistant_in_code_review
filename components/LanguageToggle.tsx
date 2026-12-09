@@ -19,7 +19,7 @@ export const LanguageToggle: React.FC = () => {
             aria-label={`${names[code]} (${code.toUpperCase()})`}
             title={names[code]}
             onClick={() => setLang(code)}
-            className={`min-h-[40px] min-w-[44px] px-3 text-sm font-semibold rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
+            className={`min-h-[40px] min-w-[44px] px-3 text-sm font-semibold rounded-full transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${
               active ? 'bg-cyan-500 text-gray-950' : 'text-gray-300 hover:bg-white/10'
             }`}
           >

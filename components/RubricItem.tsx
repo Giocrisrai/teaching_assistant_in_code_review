@@ -32,7 +32,7 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
     <div className={`bg-gray-900/50 border border-gray-700/80 rounded-lg p-4 transition-all duration-300 ${isEditing ? 'ring-2 ring-cyan-500/50' : 'hover:bg-gray-800/50 hover:border-gray-600 motion-safe:hover:scale-[1.01]'}`}>
       <div className="flex justify-between items-start gap-4">
         <h4 className="text-lg font-semibold text-gray-100 flex-1">{item.criterion}</h4>
-        <div className="flex-shrink-0 flex items-center">
+        <div className="shrink-0 flex items-center">
           {isEditing ? (
              <input
               type="number"
@@ -41,7 +41,7 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
               onChange={handleScoreInputChange}
               min="0"
               max="100"
-              className={`text-2xl font-bold ${scoreColor} bg-transparent w-20 text-right border-b-2 border-gray-600 focus:border-cyan-500 focus:outline-none transition-colors p-0`}
+              className={`text-2xl font-bold ${scoreColor} bg-transparent w-20 text-right border-b-2 border-gray-600 focus:border-cyan-500 focus:outline-hidden transition-colors p-0`}
             />
           ) : (
              <span className={`text-2xl font-bold ${scoreColor}`}>{item.score}</span>
@@ -56,7 +56,7 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
                 value={item.feedback}
                 onChange={handleFeedbackChange}
                 rows={6}
-                className="w-full bg-gray-800/80 p-2 rounded-md border border-gray-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 focus:outline-none transition-colors font-sans text-sm text-gray-300"
+                className="w-full bg-gray-800/80 p-2 rounded-md border border-gray-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 focus:outline-hidden transition-colors font-sans text-sm text-gray-300"
             />
          ) : (
             <div className="prose prose-sm prose-invert max-w-none prose-p:text-gray-300 prose-ul:text-gray-300 prose-li:marker:text-cyan-400">
