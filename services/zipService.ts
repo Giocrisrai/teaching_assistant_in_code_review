@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { msgs } from '../i18n/language';
 import type { GitHubFile } from '../types';
 import { RELEVANT_EXTENSIONS, IGNORED_PATTERNS } from '../constants';
 import { extractTextFromPdf } from '../utils/pdfParser';
@@ -70,6 +71,6 @@ export async function extractFilesFromZip(zipFile: File): Promise<{ files: GitHu
 
   } catch (error) {
     console.error("Error al procesar el archivo ZIP:", error);
-    throw new Error("El archivo proporcionado no es un ZIP válido o está corrupto.");
+    throw new Error(msgs().errors.invalidZip);
   }
 }

@@ -630,15 +630,20 @@ const HACKATHON_CIUDADES_RUBRIC = `# Rúbrica de Evaluación: Hackathon Desafío
 `;
 
 
+/**
+ * Plantillas de rúbrica. `name` identifica la plantilla y se muestra en español;
+ * `nameEn` es solo la etiqueta visible en la interfaz en inglés. El contenido
+ * (`content`, lo que se envía al modelo) no se traduce.
+ */
 export const PREDEFINED_RUBRICS = [
-  { name: 'Proyecto ML con Kedro', content: KEDRO_RUBRIC },
-  { name: 'ML Pipelines (Kedro, DVC, Airflow)', content: ML_PIPELINES_DVC_AIRFLOW_RUBRIC },
-  { name: 'Solución con LLM y RAG', content: RAG_LLM_RUBRIC },
-  { name: 'Desarrollo de Agente Funcional', content: AGENT_FUNCIONAL_RUBRIC },
-  { name: 'Evaluación 3: Observabilidad', content: OBSERVABILITY_RUBRIC },
-  { name: 'Hackathon: Desafío Salud', content: HACKATHON_SALUD_RUBRIC },
-  { name: 'Hackathon: Desafío Educación', content: HACKATHON_EDUCACION_RUBRIC },
-  { name: 'Hackathon: Desafío Ciudades', content: HACKATHON_CIUDADES_RUBRIC },
+  { name: 'Proyecto ML con Kedro', nameEn: 'ML project with Kedro', content: KEDRO_RUBRIC },
+  { name: 'ML Pipelines (Kedro, DVC, Airflow)', nameEn: 'ML pipelines (Kedro, DVC, Airflow)', content: ML_PIPELINES_DVC_AIRFLOW_RUBRIC },
+  { name: 'Solución con LLM y RAG', nameEn: 'LLM and RAG solution', content: RAG_LLM_RUBRIC },
+  { name: 'Desarrollo de Agente Funcional', nameEn: 'Functional agent development', content: AGENT_FUNCIONAL_RUBRIC },
+  { name: 'Evaluación 3: Observabilidad', nameEn: 'Assessment 3: Observability', content: OBSERVABILITY_RUBRIC },
+  { name: 'Hackathon: Desafío Salud', nameEn: 'Hackathon: Health challenge', content: HACKATHON_SALUD_RUBRIC },
+  { name: 'Hackathon: Desafío Educación', nameEn: 'Hackathon: Education challenge', content: HACKATHON_EDUCACION_RUBRIC },
+  { name: 'Hackathon: Desafío Ciudades', nameEn: 'Hackathon: Cities challenge', content: HACKATHON_CIUDADES_RUBRIC },
 ];
 
 export const DEFAULT_RUBRIC = PREDEFINED_RUBRICS[0].content;

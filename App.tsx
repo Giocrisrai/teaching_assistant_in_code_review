@@ -9,8 +9,11 @@ import { EvaluationReport } from './components/EvaluationReport';
 import { InfoIcon } from './components/icons';
 import type { AnalysisInput, AnalysisSource } from './types';
 import { hasGeminiKey } from './services/geminiService';
+import { useI18n } from './i18n/I18nProvider';
+import { getSampleEvaluation, demoRepoName } from './demo/sampleEvaluation';
 
 function App() {
+  const { t, lang } = useI18n();
   const [analysisSource, setAnalysisSource] = useState<AnalysisSource>('zip');
   const [repoUrl, setRepoUrl] = useState<string>('');
   const [githubToken, setGithubToken] = useState<string>('');
@@ -21,14 +24,20 @@ function App() {
   const {
     isLoading,
     error,
-    evaluationResult,
+    evaluationResult: analyzedResult,
     loadingMessage,
-    repoName,
+    repoName: analyzedRepoName,
+    isDemo,
     analyzeRepo,
     loadDemo,
   } = useEvaluation();
 
   const sinClave = !hasGeminiKey();
+
+  // El informe de ejemplo sigue al idioma de la interfaz, también si se cambia
+  // de idioma con el informe ya abierto.
+  const evaluationResult = isDemo ? getSampleEvaluation(lang) : analyzedResult;
+  const repoName = isDemo ? demoRepoName(lang) : analyzedRepoName;
 
   // El resultado aparece bajo el formulario, fuera de la pantalla: al empezar
   // un análisis se lleva la vista a la zona de resultados, y al terminar se
@@ -47,18 +56,20 @@ function App() {
 
   useEffect(() => {
     if (isLoading) return;
-    const destino = error ? errorRef.current : evaluationResult ? reportRef.current : null;
+    const destino = error ? errorRef.current : analyzedResult || isDemo ? reportRef.current : null;
     if (destino) {
       desplazar(destino);
       destino.focus({ preventScroll: true });
     }
-  }, [isLoading, error, evaluationResult]);
+    // Depende del resultado analizado y no del texto mostrado: cambiar de idioma
+    // no debe mover el foco ni la vista.
+  }, [isLoading, error, analyzedResult, isDemo]);
 
   // Texto para lectores de pantalla (región aria-live siempre presente).
   const anuncio = isLoading
-    ? loadingMessage || 'Analizando...'
+    ? loadingMessage || t.status.analyzing
     : evaluationResult
-      ? 'Informe de evaluación listo.'
+      ? t.status.reportReady
       : '';
 
   const handleAnalyze = () => {
@@ -74,13 +85,11 @@ function App() {
       <Header />
       <main className="container mx-auto p-4 md:p-6 lg:p-8 max-w-5xl">
         <div className="animate-fade-in-up">
-            <h2 className="text-3xl font-bold text-center text-white mb-2">Inicia tu Análisis</h2>
-            <p className="text-center text-gray-400 mb-8">Selecciona una fuente, proporciona los detalles y deja que la IA haga el resto.</p>
+            <h2 className="text-3xl font-bold text-center text-white mb-2">{t.start.title}</h2>
+            <p className="text-center text-gray-400 mb-8">{t.start.subtitle}</p>
             <div className="mb-8 p-4 bg-cyan-950/40 border border-cyan-700/50 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-sm text-cyan-100/90">
-                {sinClave
-                  ? 'Demo pública: esta instancia no tiene clave de Gemini, así que no evalúa entregas reales. Mira un informe de ejemplo, o ejecuta la aplicación en local con tu clave.'
-                  : '¿Primera vez? Mira un informe de ejemplo antes de evaluar una entrega.'}
+                {sinClave ? t.start.noKey : t.start.firstTime}
               </p>
               <button
                 type="button"
@@ -88,7 +97,7 @@ function App() {
                 disabled={isLoading}
                 className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-gray-950 font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
               >
-                Ver ejemplo
+                {t.start.viewSample}
               </button>
             </div>
             <RepoInputForm
@@ -123,7 +132,7 @@ function App() {
           >
             <InfoIcon className="w-5 h-5 text-red-400 flex-shrink-0 mt-1" />
             <div>
-              <h3 className="font-bold text-red-300">Error en el Análisis</h3>
+              <h3 className="font-bold text-red-300">{t.status.errorTitle}</h3>
               <p className="text-red-300/90 whitespace-pre-wrap">{error}</p>
             </div>
           </div>
@@ -133,13 +142,13 @@ function App() {
           <div
             ref={reportRef}
             tabIndex={-1}
-            aria-label="Informe de evaluación"
+            aria-label={t.report.regionLabel}
             className="animate-fade-in-up scroll-mt-32 focus:outline-none"
             style={{ animationDelay: '200ms' }}
           >
-            {repoName.includes('(demo)') && (
+            {isDemo && (
               <p className="mt-8 text-sm text-amber-300/90 text-center">
-                Informe de ejemplo: caso ficticio escrito a mano, no una evaluación real ni generada en vivo.
+                {t.start.sampleDisclaimer}
               </p>
             )}
             <EvaluationReport result={evaluationResult} repoName={repoName} />
@@ -149,12 +158,12 @@ function App() {
       </main>
       <footer className="text-center p-6 text-xs text-gray-400">
         <p>
-          &copy; {new Date().getFullYear()} Revisor de Código con IA. Creado con React, TypeScript y Gemini.{' '}
+          &copy; {new Date().getFullYear()} {t.footer.credits}{' '}
           <a
             href="https://github.com/Giocrisrai/teaching_assistant_in_code_review"
             className="inline-block py-3 text-cyan-300 underline underline-offset-2 hover:text-cyan-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded"
           >
-            Código fuente en GitHub
+            {t.footer.source}
           </a>
         </p>
       </footer>

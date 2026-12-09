@@ -1,16 +1,17 @@
 import jsPDF from 'jspdf';
 import { marked } from 'marked';
 import type { EvaluationResult } from '../types';
-import { generateMarkdownReport } from './markdownGenerator';
+import { generateMarkdownReport, type ExportLabels } from './markdownGenerator';
+import { es } from '../i18n/messages';
 
 /**
  * Generates a high-quality PDF report from an evaluation result by converting Markdown to HTML.
  * @param result The evaluation result object.
  * @param repoName The name of the repository that was evaluated.
  */
-export async function generatePdfReport(result: EvaluationResult, repoName: string): Promise<void> {
+export async function generatePdfReport(result: EvaluationResult, repoName: string, labels: ExportLabels = es.export): Promise<void> {
   try {
-    const markdownContent = generateMarkdownReport(result, repoName);
+    const markdownContent = generateMarkdownReport(result, repoName, labels);
     
     // Convert Markdown to HTML
     const htmlContent = await marked.parse(markdownContent);
@@ -39,7 +40,7 @@ export async function generatePdfReport(result: EvaluationResult, repoName: stri
     // Add the HTML content to the PDF
     await doc.html(styles + htmlContent, {
       callback: function (doc) {
-        doc.save(`Evaluacion-${repoName}.pdf`);
+        doc.save(`${labels.filePrefix}-${repoName}.pdf`);
       },
       x: 35,
       y: 35,
@@ -49,6 +50,6 @@ export async function generatePdfReport(result: EvaluationResult, repoName: stri
 
   } catch (error) {
     console.error("Error al generar el PDF:", error);
-    alert("Hubo un error al generar el reporte en PDF. Por favor, intente descargar el formato Markdown en su lugar.");
+    alert(labels.pdfError);
   }
 }

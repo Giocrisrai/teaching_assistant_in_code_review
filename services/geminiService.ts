@@ -1,5 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import type { GitHubFile, EvaluationResult } from '../types';
+import { msgs, type Lang } from '../i18n/language';
 
 // Per instructions, initialize the client with the API key from environment variables.
 let aiClient: GoogleGenAI | null = null;
@@ -10,7 +11,7 @@ export const hasGeminiKey = (): boolean => Boolean(process.env.API_KEY);
 /** Crea el cliente al primer uso, para que la app cargue aunque no haya clave (modo demo). */
 function getAi(): GoogleGenAI {
     if (!hasGeminiKey()) {
-        throw new Error("Esta instancia no tiene una clave de Gemini configurada. Usa «Ver ejemplo» para conocer el informe, o ejecuta la aplicación en local con tu propia clave (ver README).");
+        throw new Error(msgs().errors.noKey);
     }
     if (!aiClient) {
         aiClient = new GoogleGenAI({ apiKey: process.env.API_KEY });
@@ -140,21 +141,36 @@ Genera un resumen técnico en formato Markdown.`;
 
 
 /**
+ * Instrucción de idioma que se añade al final del prompt de evaluación.
+ * En español no se añade nada: el prompt queda idéntico al original.
+ * Solo cambia el idioma del texto; la rúbrica, los puntajes y la nota no cambian.
+ */
+export const REPORT_LANGUAGE_INSTRUCTION: Record<Lang, string> = {
+  es: '',
+  en: '\n**Report language:** write every text field of the JSON (summary, professionalismSummary and each feedback) in English. Copy each "criterion" exactly as it appears in the rubric.\n',
+};
+
+
+/**
  * Sends repository files and a rubric to the Gemini API for evaluation using a two-stage approach.
  * @param files - An array of files from the GitHub repository.
  * @param rubric - The evaluation rubric as a string.
  * @param envFileWarning - A warning string if a .env file was found.
  * @param onProgress - A callback to update the loading message in the UI.
+ * @param reportLanguage - Language of the UI. With 'es' the prompt is unchanged; with 'en' one
+ *   instruction asks the model to write the report text in English.
  * @returns A promise that resolves to an EvaluationResult object.
  */
 export async function evaluateRepoWithGemini(
   files: GitHubFile[],
   rubric: string,
   envFileWarning: string,
-  onProgress: (message: string) => void
+  onProgress: (message: string) => void,
+  reportLanguage: Lang = 'es'
 ): Promise<EvaluationResult> {
+  const t = msgs();
   // Stage 1: Chunk files and generate summaries to reduce final prompt size
-  onProgress(`Dividiendo ${files.length} archivos en fragmentos manejables...`);
+  onProgress(t.progress.chunking(files.length));
   const chunks: GitHubFile[][] = [];
   let currentChunk: GitHubFile[] = [];
   let currentChunkSize = 0;
@@ -173,9 +189,9 @@ export async function evaluateRepoWithGemini(
     chunks.push(currentChunk);
   }
   
-  onProgress(`Se crearon ${chunks.length} fragmentos. Resumiendo cada uno con IA...`);
+  onProgress(t.progress.chunksCreated(chunks.length));
   const summaryPromises = chunks.map((chunk, index) => {
-    onProgress(`Analizando y resumiendo el fragmento ${index + 1} de ${chunks.length}...`);
+    onProgress(t.progress.summarizingChunk(index + 1, chunks.length));
     return summarizeFileChunk(chunk);
   });
   
@@ -185,7 +201,7 @@ export async function evaluateRepoWithGemini(
   ).join('\n\n');
 
   // Stage 2: Perform the final evaluation using the collected summaries
-  onProgress('Resúmenes completos. Realizando la evaluación final...');
+  onProgress(t.progress.finalEvaluation);
   
   let contextSpecificInstruction = '';
   const isHackathonSalud = rubric.includes("Hackathon Desafío Salud");
@@ -268,7 +284,7 @@ ${combinedSummary}
 Por favor, evalúa el proyecto basándote en la rúbrica y los resúmenes de los archivos. Genera el reporte completo en el formato JSON especificado.
 `;
   
-  const fullPrompt = `${systemInstruction}\n\n${userPrompt}`;
+  const fullPrompt = `${systemInstruction}\n\n${userPrompt}${REPORT_LANGUAGE_INSTRUCTION[reportLanguage]}`;
 
   try {
     const response = await getAi().models.generateContent({
@@ -285,7 +301,7 @@ Por favor, evalúa el proyecto basándote en la rúbrica y los resúmenes de los
 
     if (jsonStart === -1 || jsonEnd === -1 || jsonEnd < jsonStart) {
       console.error("Respuesta inválida de la IA:", rawText);
-      throw new Error('La respuesta de la IA no contenía un objeto JSON válido. Por favor, inténtalo de nuevo.');
+      throw new Error(t.errors.noJson);
     }
 
     const jsonText = rawText.substring(jsonStart, jsonEnd + 1);
@@ -296,7 +312,7 @@ Por favor, evalúa el proyecto basándote en la rúbrica y los resúmenes de los
     } catch (parseError) {
         console.error("Error al parsear el JSON de la respuesta de la IA:", parseError);
         console.error("JSON extraído:", jsonText);
-        throw new Error('La IA devolvió un JSON con formato incorrecto. No se pudo procesar la evaluación.');
+        throw new Error(t.errors.badJson);
     }
     
     // Post-processing to ensure consistency. The frontend will do the final, authoritative calculation.
@@ -316,9 +332,9 @@ Por favor, evalúa el proyecto basándote en la rúbrica y los resúmenes de los
 
   } catch (error) {
     console.error('Error al llamar a la API de Gemini:', error);
-    let errorMessage = 'No se pudo completar la evaluación debido a un error con el servicio de IA.';
+    let errorMessage = t.errors.evaluationFailed;
     if (error instanceof Error) {
-        errorMessage += ` Detalles: ${error.message}`;
+        errorMessage += t.errors.details(error.message);
     }
     throw new Error(errorMessage);
   }

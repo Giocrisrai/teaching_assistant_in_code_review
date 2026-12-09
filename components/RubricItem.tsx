@@ -2,6 +2,7 @@ import React from 'react';
 import type { EvaluationItem } from '../types';
 import { getScoreColorClass } from '../utils/colors';
 import { FeedbackRenderer } from './FeedbackRenderer';
+import { useI18n } from '../i18n/I18nProvider';
 
 interface RubricItemProps {
   item: EvaluationItem;
@@ -11,6 +12,7 @@ interface RubricItemProps {
 }
 
 export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScoreChange, onFeedbackChange }) => {
+  const { t } = useI18n();
   const scoreColor = getScoreColorClass(item.score);
 
   const handleScoreInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,7 +36,7 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
           {isEditing ? (
              <input
               type="number"
-              aria-label={`Puntaje de ${item.criterion}`}
+              aria-label={t.report.scoreFor(item.criterion)}
               value={item.score}
               onChange={handleScoreInputChange}
               min="0"
@@ -50,7 +52,7 @@ export const RubricItem: React.FC<RubricItemProps> = ({ item, isEditing, onScore
       <div className="mt-3">
          {isEditing ? (
             <textarea
-                aria-label={`Retroalimentación de ${item.criterion}`}
+                aria-label={t.report.feedbackFor(item.criterion)}
                 value={item.feedback}
                 onChange={handleFeedbackChange}
                 rows={6}

@@ -6,7 +6,7 @@ import { evaluateRepoWithGemini, selectRelevantFilesWithGemini } from '../servic
 import { getCriteriaFromRubric } from '../utils/rubricParser';
 import { extractTextFromPdf } from '../utils/pdfParser';
 import { extractTextFromOfficeXml } from '../utils/officeParser';
-import { SAMPLE_EVALUATION, DEMO_REPO_NAME } from '../demo/sampleEvaluation';
+import { getLanguage, msgs } from '../i18n/language';
 
 export function useEvaluation() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -14,12 +14,16 @@ export function useEvaluation() {
   const [evaluationResult, setEvaluationResult] = useState<EvaluationResult | null>(null);
   const [loadingMessage, setLoadingMessage] = useState<string>('');
   const [repoName, setRepoName] = useState<string>('');
+  // El informe de ejemplo no se guarda aquí: App lo elige según el idioma activo.
+  const [isDemo, setIsDemo] = useState<boolean>(false);
 
   const analyzeRepo = useCallback(async (input: AnalysisInput, supplementaryFiles: File[] = []) => {
     setIsLoading(true);
     setError(null);
     setEvaluationResult(null);
     setRepoName('');
+    setIsDemo(false);
+    const t = msgs();
 
     const onProgress = (message: string) => {
         setLoadingMessage(message);
@@ -27,10 +31,10 @@ export function useEvaluation() {
 
     try {
       // Step 1: Validate Rubric
-      onProgress('Validando la rúbrica...');
+      onProgress(t.progress.validatingRubric);
       const criteria = getCriteriaFromRubric(input.rubric);
       if (criteria.length === 0) {
-        throw new Error("La rúbrica proporcionada no tiene un formato válido o no contiene criterios. Asegúrate de que cada criterio comience con '## X. ...'.");
+        throw new Error(t.errors.invalidRubric);
       }
 
       let repoFiles: GitHubFile[];
@@ -39,20 +43,18 @@ export function useEvaluation() {
       
       // Step 2: Fetch files from the selected source
       if (input.source === 'github') {
-        const listMessage = input.githubToken 
-          ? 'Autenticando y listando archivos del repositorio privado...' 
-          : 'Listando archivos del repositorio público...';
+        const listMessage = input.githubToken ? t.progress.listingPrivate : t.progress.listingPublic;
         onProgress(listMessage);
         
         const { files: listedFiles, repoName, envFileWarning: warning, defaultBranch, owner } = await listRepoFiles(input.repoUrl, input.githubToken);
         fetchedRepoName = repoName;
         envFileWarning = warning;
 
-        onProgress(`Obteniendo el contenido de ${listedFiles.length} archivos...`);
+        onProgress(t.progress.fetchingContent(listedFiles.length));
         repoFiles = await getFilesContent(owner, repoName, defaultBranch, listedFiles, input.githubToken);
 
       } else { // source is 'zip'
-        onProgress(`Procesando el archivo ${input.archiveFile.name}...`);
+        onProgress(t.progress.processingZip(input.archiveFile.name));
         
         const extractionResult = await extractFilesFromZip(input.archiveFile);
         repoFiles = extractionResult.files;
@@ -61,7 +63,7 @@ export function useEvaluation() {
       }
       
       // Step 2.5: Process supplementary files
-      onProgress('Procesando archivos complementarios...');
+      onProgress(t.progress.processingSupplementary);
       const supplementaryParsedFiles: GitHubFile[] = [];
       for (const file of supplementaryFiles) {
           // macOS resource fork files start with '._' and are not the actual file.
@@ -102,21 +104,21 @@ export function useEvaluation() {
 
       // Step 3: AI-powered Triage if file count exceeds the limit
       if (allFiles.length > FILE_LIMIT) {
-        onProgress(`El proyecto es muy grande (${allFiles.length} archivos). Usando IA para seleccionar los más relevantes...`);
+        onProgress(t.progress.triage(allFiles.length));
         const allFilePaths = allFiles.map(f => f.path);
         const selectedPaths = await selectRelevantFilesWithGemini(allFilePaths, input.rubric);
         filesToProcess = allFiles.filter(f => selectedPaths.includes(f.path));
         console.log(`La IA seleccionó ${filesToProcess.length} archivos de ${allFiles.length} para el análisis.`);
-        onProgress(`La IA seleccionó ${filesToProcess.length} archivos clave. Preparando el análisis...`);
+        onProgress(t.progress.triageDone(filesToProcess.length));
       }
 
       if (filesToProcess.length === 0) {
-        throw new Error("No se encontraron archivos relevantes para analizar. Revisa si el proyecto está vacío o si los archivos están en carpetas ignoradas (como 'clases/' o 'venv/').");
+        throw new Error(t.errors.noRelevantFiles);
       }
       
       // Step 4: Call Gemini API for evaluation
-      onProgress(`Preparando el análisis de ${filesToProcess.length} archivos con el modelo de IA...`);
-      const result = await evaluateRepoWithGemini(filesToProcess, input.rubric, envFileWarning, onProgress);
+      onProgress(t.progress.preparing(filesToProcess.length));
+      const result = await evaluateRepoWithGemini(filesToProcess, input.rubric, envFileWarning, onProgress, getLanguage());
       console.log('Evaluación completada:', result);
 
       // Final Step: Set result
@@ -124,7 +126,7 @@ export function useEvaluation() {
 
     } catch (e: any) {
       console.error('Error durante el proceso de evaluación:', e);
-      let displayError = 'Ocurrió un error desconocido.';
+      let displayError = t.errors.unknown;
       if (e instanceof Error && e.message) {
         const rawMessage = e.message;
         const jsonMatch = rawMessage.match(/{\s*"error":[\s\S]*}/);
@@ -134,12 +136,12 @@ export function useEvaluation() {
             const errorJson = JSON.parse(jsonMatch[0]);
             const details = errorJson.error;
             if (details && details.message) {
-              displayError = `Error de la API de Gemini: ${details.message}`;
+              displayError = t.errors.geminiApi(details.message);
               if (details.status) {
-                displayError += ` (Estado: ${details.status})`;
+                displayError += t.errors.status(details.status);
               }
               if (details.status === 'INTERNAL') {
-                displayError += '. Esto suele ser un problema temporal del servidor, a menudo causado por una solicitud muy grande o compleja. Inténtalo de nuevo más tarde.';
+                displayError += t.errors.internalHint;
               }
             } else {
               displayError = rawMessage;
@@ -164,17 +166,12 @@ export function useEvaluation() {
     setError(null);
     setEvaluationResult(null);
     setRepoName('');
-    const pasos = [
-      'Validando la rúbrica...',
-      'Leyendo los archivos del proyecto de ejemplo...',
-      'Evaluando cada criterio de la rúbrica...',
-    ];
-    for (const paso of pasos) {
+    setIsDemo(false);
+    for (const paso of msgs().progress.demoSteps) {
       setLoadingMessage(paso);
       await new Promise(resolve => setTimeout(resolve, 700));
     }
-    setRepoName(DEMO_REPO_NAME);
-    setEvaluationResult(SAMPLE_EVALUATION);
+    setIsDemo(true);
     setIsLoading(false);
     setLoadingMessage('');
   }, []);
@@ -186,6 +183,7 @@ export function useEvaluation() {
     evaluationResult,
     loadingMessage,
     repoName,
+    isDemo,
     analyzeRepo,
   };
 }

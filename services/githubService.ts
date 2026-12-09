@@ -1,3 +1,4 @@
+import { msgs } from '../i18n/language';
 import type { GitHubFile } from '../types';
 import { base64Decode } from '../utils';
 import { RELEVANT_EXTENSIONS, IGNORED_PATTERNS } from '../constants';
@@ -55,8 +56,8 @@ async function listFilesWithToken(
         const repoDetailsUrl = `https://api.github.com/repos/${owner}/${repo}`;
         const repoDetailsResponse = await fetch(repoDetailsUrl, { headers });
         if (!repoDetailsResponse.ok) {
-            if (repoDetailsResponse.status === 404) throw new Error("Repositorio no encontrado. Verifica la URL o los permisos del token.");
-            throw new Error(`Error al obtener detalles del repo (Estado: ${repoDetailsResponse.status}). Asegúrate de que el token tenga permisos de 'repo'.`);
+            if (repoDetailsResponse.status === 404) throw new Error(msgs().errors.repoNotFound);
+            throw new Error(msgs().errors.repoDetails(repoDetailsResponse.status));
         }
         const repoDetails = await repoDetailsResponse.json();
         branchToUse = repoDetails.default_branch;
@@ -65,7 +66,7 @@ async function listFilesWithToken(
     const treeUrl = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branchToUse}?recursive=1`;
     const treeResponse = await fetch(treeUrl, { headers });
     if (!treeResponse.ok) {
-        throw new Error(`No se pudo obtener el árbol de archivos del repositorio para la rama '${branchToUse}'. Verifica que la rama exista y que el token tenga acceso.`);
+        throw new Error(msgs().errors.treeFailed(String(branchToUse)));
     }
     const treeData = await treeResponse.json();
 
@@ -157,22 +158,23 @@ async function listFilesPublicRepo(
     }
     
     const attemptedBranches = candidateBranches.map(b => `'${b}'`).join(', ');
-    let errorMessage = `No se pudo encontrar una rama válida para el repositorio. Se intentó con: ${attemptedBranches}.`;
+    const t = msgs();
+    let errorMessage = t.errors.noBranch(attemptedBranches);
 
     if (rateLimitSuspected) {
-        errorMessage += "\n\nCausa probable:\nSe ha alcanzado el límite de solicitudes a la API pública de GitHub, lo que impidió listar los archivos. Esto es común en redes compartidas.";
+        errorMessage += t.errors.rateLimitCause;
     } else if (branchFromUrl) {
-        errorMessage += `\n\nCausa probable:\nLa rama '${branchFromUrl}' especificada en la URL no existe o el repositorio es privado.`;
+        errorMessage += t.errors.branchCause(branchFromUrl);
     }
 
-    errorMessage += "\n\nSoluciones recomendadas:\n1. Especificar la rama en la URL: Si tu rama no es 'main' o 'master', añádela a la URL (ej. .../tree/develop).\n2. Proporcionar un Token de Acceso de GitHub: Es la solución más fiable. Evita los límites de la API y permite analizar repositorios privados.";
+    errorMessage += t.errors.branchSolutions;
     throw new Error(errorMessage);
 }
 
 export async function listRepoFiles(repoUrl: string, githubToken?: string): Promise<{ files: RepoFile[], repoName: string, envFileWarning: string, defaultBranch: string, owner: string }> {
     const repoInfo = parseRepoUrl(repoUrl);
     if (!repoInfo) {
-        throw new Error('URL de repositorio de GitHub inválida. Por favor, usa un formato válido como https://github.com/owner/repo.');
+        throw new Error(msgs().errors.invalidRepoUrl);
     }
     const { owner, repo, path, branch } = repoInfo;
 

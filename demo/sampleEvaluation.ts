@@ -1,8 +1,10 @@
 import type { EvaluationResult } from '../types';
 import { calculateChileanGrade } from '../utils/gradingScales';
+import type { Lang } from '../i18n/language';
 
 /** Nombre que se muestra en el informe del modo demo. */
 export const DEMO_REPO_NAME = 'proyecto-ejemplo-kedro (demo)';
+export const DEMO_REPO_NAME_EN = 'sample-kedro-project (demo)';
 
 /**
  * Evaluación de ejemplo para el modo demo. Es un caso ficticio escrito a mano:
@@ -33,3 +35,36 @@ export const SAMPLE_EVALUATION: EvaluationResult = {
     'Código legible y ordenado, con commits descriptivos. Para un estándar profesional faltan pruebas automáticas, *docstrings* y notebooks que se ejecuten de principio a fin.',
   report,
 };
+
+/**
+ * Versión en inglés del mismo caso ficticio: traducción fiel, con los mismos
+ * criterios (en el mismo orden) y los mismos puntajes.
+ */
+const reportEn: EvaluationResult['report'] = [
+    { criterion: "1. Kedro Project Structure and Configuration (10%)", score: 90, feedback: "**Strengths:** the project follows the Kedro template, with `conf/base` and `conf/local` cleanly separated and a complete `pyproject.toml`.\n\n**To improve:** `parameters.yml` mixes cleaning and modelling parameters; split them by pipeline." },
+    { criterion: "2. Data Catalog Implementation (10%)", score: 80, feedback: "**Strengths:** the three raw datasets and the intermediate ones are declared in `catalog.yml` with the correct types.\n\n**To improve:** the `05_model_input` datasets are missing; today they are saved from a notebook and are not versioned." },
+    { criterion: "3. Node and Function Development (10%)", score: 70, feedback: "**Strengths:** pure functions with clear names and *type hints*.\n\n**To improve:** `limpiar_ventas` does four different things in 80 lines. Split it up and add *docstrings*." },
+    { criterion: "4. Pipeline Construction (10%)", score: 80, feedback: "**Strengths:** two registered pipelines (`data_engineering` and `feature_engineering`) with inputs and outputs chained correctly.\n\n**To improve:** there are no *tags* or *namespaces*, so a single stage cannot be run on its own." },
+    { criterion: "5. Exploratory Data Analysis - EDA (10%)", score: 90, feedback: "**Strengths:** a complete EDA: distributions, correlations and missing-value analysis, each chart with its interpretation.\n\n**To improve:** outliers in `monto` are not checked." },
+    { criterion: "6. Data Cleaning and Treatment (10%)", score: 70, feedback: "**Strengths:** imputation is justified column by column.\n\n**To improve:** duplicates are dropped without reporting how many there were, and dates are converted without validating their format." },
+    { criterion: "7. Transformation and Feature Engineering (10%)", score: 60, feedback: "**Strengths:** the derived date features (month, day of the week) make sense for the problem.\n\n**To improve:** the scaler is fitted on the whole dataset before the train/test split: there is data leakage." },
+    { criterion: "8. Target Identification for ML (10%)", score: 80, feedback: "**Strengths:** the classification and regression *targets* are defined and justified from the business side.\n\n**To improve:** class imbalance is not analysed." },
+    { criterion: "9. Documentation and Notebooks (10%)", score: 70, feedback: "**Strengths:** the README explains how to install and run the project.\n\n**To improve:** the notebooks have no conclusions, and two of them fail when run from scratch." },
+    { criterion: "10. Reproducibility and Best Practices (10%)", score: 60, feedback: "**Strengths:** pinned dependencies and a correct `.gitignore`.\n\n**To improve:** there are no tests, and `kedro run` fails on a clean checkout because of a data file that is missing and undocumented." },
+];
+
+export const SAMPLE_EVALUATION_EN: EvaluationResult = {
+  overallScore,
+  finalChileanGrade: SAMPLE_EVALUATION.finalChileanGrade,
+  summary:
+    'A well-structured Kedro project, with a solid exploratory analysis and pipelines that chain together correctly. The weak points are reproducibility (it does not run on a clean checkout and has no tests) and data leakage in feature scaling.',
+  professionalismSummary:
+    'Readable, tidy code with descriptive commits. To reach a professional standard it still needs automated tests, *docstrings* and notebooks that run from start to finish.',
+  report: reportEn,
+};
+
+/** Informe de ejemplo en el idioma pedido. */
+export const getSampleEvaluation = (lang: Lang): EvaluationResult =>
+  lang === 'en' ? SAMPLE_EVALUATION_EN : SAMPLE_EVALUATION;
+
+export const demoRepoName = (lang: Lang): string => (lang === 'en' ? DEMO_REPO_NAME_EN : DEMO_REPO_NAME);

@@ -5,12 +5,15 @@ interface ScoreDonutProps {
   score: number;
   size?: number;
   strokeWidth?: number;
+  /** Texto accesible (ya traducido) que describe el puntaje. */
+  label: string;
 }
 
 export const ScoreDonut: React.FC<ScoreDonutProps> = ({
   score,
   size = 120,
   strokeWidth = 10,
+  label,
 }) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -20,7 +23,7 @@ export const ScoreDonut: React.FC<ScoreDonutProps> = ({
   const textColorClass = getScoreColorClass(score);
 
   return (
-    <div className="relative" style={{ width: size, height: size }} role="img" aria-label={`Puntaje general: ${score.toFixed(1)} de 100`}>
+    <div className="relative" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         {/* Círculo de fondo */}
         <circle

@@ -2,6 +2,10 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { GithubIcon, KeyIcon, EyeIcon, EyeOffIcon, UploadIcon, ZipIcon, DocumentTextIcon, PdfIcon, XIcon } from './icons';
 import type { AnalysisSource } from '../types';
 import { PREDEFINED_RUBRICS } from '../constants';
+import { useI18n } from '../i18n/I18nProvider';
+
+/** Valor interno del selector cuando la rúbrica no coincide con ninguna plantilla. */
+const CUSTOM = '__custom__';
 
 interface RepoInputFormProps {
   analysisSource: AnalysisSource;
@@ -36,12 +40,13 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
   onAnalyze,
   isLoading,
 }) => {
+  const { t, lang } = useI18n();
   const [showToken, setShowToken] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
   const selectedRubricName = useMemo(() => {
     const matchingRubric = PREDEFINED_RUBRICS.find(r => r.content.trim() === rubric.trim());
-    return matchingRubric ? matchingRubric.name : 'Personalizada';
+    return matchingRubric ? matchingRubric.name : CUSTOM;
   }, [rubric]);
 
   const handleRubricSelectionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -64,7 +69,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
       if (fileTypeIsAccepted || fileNameIsAccepted) {
         setArchiveFile(file);
       } else {
-        alert("Formato no soportado. Por favor, sube un archivo .zip.");
+        alert(t.form.zipUnsupported);
       }
     }
   };
@@ -91,7 +96,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
     e.stopPropagation();
     setIsDragging(false);
     handleFileChange(e.dataTransfer.files);
-  }, []);
+  }, [t]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,16 +109,16 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
     <form onSubmit={handleSubmit} className="space-y-6 bg-gray-900/40 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-gray-700/80 shadow-2xl shadow-cyan-900/10">
       
       <div>
-        <div role="group" aria-label="Fuente de la entrega" className="flex justify-center bg-gray-800/60 p-1 rounded-full">
+        <div role="group" aria-label={t.form.sourceGroup} className="flex justify-center bg-gray-800/60 p-1 rounded-full">
            <TabButton
-            label="Subir .ZIP"
+            label={t.form.tabZip}
             icon={<ZipIcon className="h-5 w-5 mr-2" />}
             isActive={analysisSource === 'zip'}
             onClick={() => setAnalysisSource('zip')}
             disabled={isLoading}
           />
           <TabButton
-            label="GitHub"
+            label={t.form.tabGithub}
             icon={<GithubIcon className="h-5 w-5 mr-2" />}
             isActive={analysisSource === 'github'}
             onClick={() => setAnalysisSource('github')}
@@ -157,21 +162,21 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
       <div>
         <div className="flex justify-between items-center gap-3 mb-2">
             <label htmlFor="rubric" className="block text-sm font-medium text-gray-300">
-                Rúbrica de Evaluación
+                {t.form.rubricLabel}
             </label>
             <select
                 id="rubric-selector"
                 value={selectedRubricName}
                 onChange={handleRubricSelectionChange}
                 disabled={isLoading}
-                aria-label="Seleccionar plantilla de rúbrica"
+                aria-label={t.form.rubricTemplate}
                 className="min-h-[40px] max-w-[60%] rounded-md border border-gray-600 bg-gray-800/80 py-1 px-2 text-gray-200 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 sm:text-sm text-xs"
             >
                 {PREDEFINED_RUBRICS.map(r => (
-                    <option key={r.name} value={r.name}>{r.name}</option>
+                    <option key={r.name} value={r.name}>{lang === 'en' ? r.nameEn : r.name}</option>
                 ))}
-                {selectedRubricName === 'Personalizada' && (
-                  <option value="Personalizada">Personalizada</option>
+                {selectedRubricName === CUSTOM && (
+                  <option value={CUSTOM}>{t.form.customRubric}</option>
                 )}
             </select>
         </div>
@@ -182,9 +187,11 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
           value={rubric}
           onChange={(e) => setRubric(e.target.value)}
           className="block w-full rounded-md border-gray-600 bg-gray-800/50 py-2 px-3 text-gray-200 placeholder-gray-500 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/50 sm:text-sm font-mono text-xs"
+          aria-describedby="rubric-hint"
           required
           disabled={isLoading}
         />
+        <p id="rubric-hint" className="mt-2 text-xs text-gray-400">{t.form.rubricHint}</p>
       </div>
 
       <div>
@@ -193,7 +200,7 @@ export const RepoInputForm: React.FC<RepoInputFormProps> = ({
           disabled={isSubmitDisabled}
           className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 focus-visible:ring-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform motion-safe:hover:scale-105"
         >
-          {isLoading ? 'Analizando...' : (analysisSource === 'github' ? 'Analizar Repositorio' : 'Analizar Archivo .ZIP')}
+          {isLoading ? t.status.analyzing : (analysisSource === 'github' ? t.form.analyzeRepo : t.form.analyzeZip)}
         </button>
       </div>
     </form>
@@ -220,11 +227,13 @@ const TabButton: React.FC<{ label: string; icon: React.ReactNode; isActive: bool
   </button>
 );
 
-const GitHubInputFields: React.FC<any> = ({ repoUrl, setRepoUrl, githubToken, setGithubToken, showToken, setShowToken, isLoading }) => (
+const GitHubInputFields: React.FC<any> = ({ repoUrl, setRepoUrl, githubToken, setGithubToken, showToken, setShowToken, isLoading }) => {
+  const { t } = useI18n();
+  return (
   <div className="space-y-6">
     <div>
       <label htmlFor="repoUrl" className="block text-sm font-medium text-gray-300 mb-2">
-        URL del Repositorio de GitHub
+        {t.form.repoUrlLabel}
       </label>
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -245,7 +254,7 @@ const GitHubInputFields: React.FC<any> = ({ repoUrl, setRepoUrl, githubToken, se
     </div>
     <div>
       <label htmlFor="githubToken" className="block text-sm font-medium text-gray-300 mb-2">
-        Token de Acceso de GitHub (Opcional, pero recomendado)
+        {t.form.tokenLabel}
       </label>
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -266,22 +275,25 @@ const GitHubInputFields: React.FC<any> = ({ repoUrl, setRepoUrl, githubToken, se
           type="button"
           className="absolute inset-y-0 right-0 flex items-center justify-center w-11 rounded-r-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           onClick={() => setShowToken(!showToken)}
-          aria-label={showToken ? 'Ocultar token' : 'Mostrar token'}
+          aria-label={showToken ? t.form.hideToken : t.form.showToken}
         >
           {showToken ? <EyeOffIcon className="h-5 w-5 text-gray-400 hover:text-gray-200" /> : <EyeIcon className="h-5 w-5 text-gray-400 hover:text-gray-200" />}
         </button>
       </div>
       <p className="mt-2 text-xs text-gray-400">
-        Requerido para repositorios privados. Recomendado para repositorios públicos para evitar límites de la API.
+        {t.form.tokenHelp}
       </p>
     </div>
   </div>
-);
+  );
+};
 
-const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, isDragging, onDragEnter, onDragLeave, onDragOver, onDrop, onFileChange }) => (
+const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, isDragging, onDragEnter, onDragLeave, onDragOver, onDrop, onFileChange }) => {
+  const { t } = useI18n();
+  return (
   <div>
     <label htmlFor="file-upload" className="block text-sm font-medium text-gray-300 mb-2">
-      Archivo del Proyecto (.zip)
+      {t.form.zipLabel}
     </label>
     <div
       onDragEnter={onDragEnter}
@@ -304,7 +316,7 @@ const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, 
                     disabled={isLoading}
                     className="min-h-[40px] px-3 text-xs text-red-300 hover:text-red-200 disabled:opacity-50 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
-                    Quitar archivo
+                    {t.form.removeFile}
                 </button>
             </>
         ) : (
@@ -315,20 +327,22 @@ const ZipInputField: React.FC<any> = ({ archiveFile, setArchiveFile, isLoading, 
                     htmlFor="file-upload"
                     className="relative inline-block py-2.5 px-1 -my-2.5 cursor-pointer rounded-md font-medium text-cyan-400 hover:text-cyan-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-cyan-400 focus-within:ring-offset-2 focus-within:ring-offset-gray-900"
                   >
-                    <span>Sube un archivo .ZIP</span>
+                    <span>{t.form.uploadZip}</span>
                     <input id="file-upload" name="file-upload" type="file" className="sr-only" accept=".zip,application/zip,application/x-zip-compressed" onChange={(e) => onFileChange(e.target.files)} disabled={isLoading} />
                   </label>
-                  <p className="pl-1">o arrástralo y suéltalo aquí</p>
+                  <p className="pl-1">{t.form.dragZip}</p>
                 </div>
-                <p className="text-xs text-gray-400">Método recomendado y más robusto</p>
+                <p className="text-xs text-gray-400">{t.form.zipRecommended}</p>
             </>
         )}
       </div>
     </div>
   </div>
-);
+  );
+};
 
 const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[]) => void, isLoading: boolean }> = ({ files, setFiles, isLoading }) => {
+  const { t } = useI18n();
   const [isDragging, setIsDragging] = useState(false);
   const acceptedExtensions = ['.pdf', '.docx', '.pptx'];
 
@@ -338,7 +352,7 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
     const addedFiles = Array.from(newFiles).filter(file => {
       const isAccepted = acceptedExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
       if (!isAccepted) {
-        alert(`Archivo no soportado: ${file.name}. Solo se aceptan ${acceptedExtensions.join(', ')}.`);
+        alert(t.form.fileUnsupported(file.name, acceptedExtensions.join(', ')));
       }
       return isAccepted;
     });
@@ -358,7 +372,7 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
     e.stopPropagation();
     setIsDragging(false);
     handleFilesChange(e.dataTransfer.files);
-  }, [files]);
+  }, [files, t]);
 
   const getFileIcon = (fileName: string) => {
     const lowerName = fileName.toLowerCase();
@@ -371,7 +385,7 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
   return (
     <div>
       <label htmlFor="supplementary-file-upload" className="block text-sm font-medium text-gray-300 mb-2">
-        Archivos Complementarios (Opcional)
+        {t.form.supplementaryLabel}
       </label>
       <div
         onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
@@ -383,12 +397,12 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
           <UploadIcon className="mx-auto h-12 w-12 text-gray-500" />
           <div className="flex flex-wrap justify-center items-center text-sm text-gray-400">
             <label htmlFor="supplementary-file-upload" className="relative inline-block py-2.5 px-1 -my-2.5 cursor-pointer rounded-md font-medium text-cyan-400 hover:text-cyan-300 focus-within:outline-none focus-within:ring-2 focus-within:ring-cyan-400 focus-within:ring-offset-2 focus-within:ring-offset-gray-900">
-              <span>Sube tus archivos</span>
+              <span>{t.form.uploadFiles}</span>
               <input id="supplementary-file-upload" name="supplementary-file-upload" type="file" className="sr-only" multiple accept=".pdf,.docx,.pptx" onChange={(e) => handleFilesChange(e.target.files)} disabled={isLoading} />
             </label>
-            <p className="pl-1">o arrástralos y suéltalos aquí</p>
+            <p className="pl-1">{t.form.dragFiles}</p>
           </div>
-          <p className="text-xs text-gray-400">Soporta PDF, DOCX, y PPTX</p>
+          <p className="text-xs text-gray-400">{t.form.supplementaryFormats}</p>
         </div>
       </div>
       {files.length > 0 && (
@@ -399,7 +413,7 @@ const SupplementaryFilesInput: React.FC<{ files: File[], setFiles: (files: File[
                 {getFileIcon(file.name)}
                 <span className="text-sm text-gray-300 truncate">{file.name}</span>
               </div>
-              <button type="button" onClick={() => handleRemoveFile(file.name)} disabled={isLoading} aria-label={`Quitar ${file.name}`} className="shrink-0 flex items-center justify-center w-10 h-10 rounded text-gray-400 hover:text-red-400 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+              <button type="button" onClick={() => handleRemoveFile(file.name)} disabled={isLoading} aria-label={t.form.removeNamed(file.name)} className="shrink-0 flex items-center justify-center w-10 h-10 rounded text-gray-400 hover:text-red-400 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
                 <XIcon className="w-5 h-5" />
               </button>
             </div>
