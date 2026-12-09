@@ -21,7 +21,7 @@ Open the demo and click **«View sample»** to see a complete sample report. The
 
 ## Quickstart
 
-Requires Node.js (CI uses Node 22) and [pnpm](https://pnpm.io/).
+Requires Node.js (CI uses Node 24) and [pnpm](https://pnpm.io/).
 
 ```bash
 git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review

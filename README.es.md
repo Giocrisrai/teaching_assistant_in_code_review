@@ -21,7 +21,7 @@ Abre la demo y pulsa **«Ver ejemplo»** para ver un informe completo. La interf
 
 ## Inicio rápido
 
-Requiere Node.js (la CI usa Node 22) y [pnpm](https://pnpm.io/).
+Requiere Node.js (la CI usa Node 24) y [pnpm](https://pnpm.io/).
 
 ```bash
 git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review
