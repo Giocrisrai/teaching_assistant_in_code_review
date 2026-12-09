@@ -13,9 +13,9 @@ Aplicación web para docentes que evalúa código de estudiantes contra una rúb
 
 ### [▶ Prueba la demo en vivo (sin clave de API)](https://giocrisrai.github.io/teaching_assistant_in_code_review/)
 
-Abre la demo y pulsa **«Ver ejemplo»** para ver un informe completo.
+Abre la demo y pulsa **«Ver ejemplo»** para ver un informe completo. La interfaz está en español e inglés (selector ES/EN en la cabecera).
 
-![Demo: al pulsar «Ver ejemplo» se carga un informe de ejemplo con puntaje general, nota final 5.1 y retroalimentación por criterio](docs/demo.webp)
+![Demo (interfaz en inglés): al pulsar «View sample» se carga un informe de ejemplo con puntaje general, nota final 5.1 y retroalimentación por criterio](docs/demo.webp)
 
 > La demo pública se publica sin clave de Gemini, así que no evalúa entregas reales: muestra un informe de ejemplo (caso ficticio escrito a mano, señalado como tal en pantalla). Para evaluar entregas, ejecútala en local con tu clave.
 
@@ -50,6 +50,7 @@ Corregir código a mano —repo por repo, alumno por alumno— es lento y poco c
 - **Soporta notebooks**: los Jupyter (`.ipynb`) se convierten en celdas legibles.
 - **Nota en escala chilena**: 1.0–7.0; el informe usa la exigencia estándar de 60 %, y la función de escala también admite 50 % y escala proporcional.
 - **Informe editable y descargable**: puntaje por criterio, resumen, evaluación de profesionalismo y retroalimentación; el docente puede corregir puntajes y textos antes de exportar a **PDF** o **Markdown**.
+- **Interfaz en español e inglés**: el idioma sigue al navegador (español para `es*`, inglés en otro caso), se cambia con el selector ES/EN y queda recordado. Gemini redacta el informe en el idioma elegido; las plantillas de rúbrica incluidas están en español, tal como se usan en los cursos.
 
 ## Arquitectura
 
@@ -64,6 +65,7 @@ Corregir código a mano —repo por repo, alumno por alumno— es lento y poco c
 ├── App.tsx                 # Aplicación principal
 ├── components/             # UI (formulario, informe, criterios)
 ├── hooks/                  # Hook de evaluación (orquesta el proceso)
+├── i18n/                   # Textos de la interfaz en español e inglés y elección de idioma
 ├── demo/                   # Informe de ejemplo para la demo sin clave
 ├── services/
 │   ├── geminiService.ts    # Evaluación con Gemini contra la rúbrica
@@ -75,10 +77,10 @@ Corregir código a mano —repo por repo, alumno por alumno— es lento y poco c
 
 ## Pruebas
 
-La lógica que decide la nota tiene pruebas automáticas: la escala chilena (60 %, 50 % y proporcional), la lectura de criterios de la rúbrica, el formateo de notebooks, el saneamiento de la retroalimentación y el informe de ejemplo. No llaman a Gemini ni necesitan clave.
+La lógica que decide la nota tiene pruebas automáticas: la escala chilena (60 %, 50 % y proporcional), la lectura de criterios de la rúbrica, el formateo de notebooks, el saneamiento de la retroalimentación, el informe de ejemplo y los textos en español e inglés (mismas claves, detección del idioma, selector). No llaman a Gemini ni necesitan clave.
 
 ```bash
-pnpm test        # 28 pruebas con Vitest
+pnpm test        # 36 pruebas con Vitest
 pnpm typecheck   # tipos de TypeScript
 pnpm build       # compilación de producción
 ```

@@ -13,9 +13,9 @@ A web app for instructors that grades student code against a rubric with Google 
 
 ### [▶ Try the live demo (no API key)](https://giocrisrai.github.io/teaching_assistant_in_code_review/)
 
-Open the demo and click **«Ver ejemplo»** to see a complete sample report. The interface is in Spanish.
+Open the demo and click **«View sample»** to see a complete sample report. The interface is available in English and Spanish (EN/ES toggle in the header).
 
-![Demo: clicking «Ver ejemplo» loads a sample evaluation report with an overall score, a final grade of 5.1 and per-criterion feedback](docs/demo.webp)
+![Demo: clicking «View sample» loads a sample evaluation report with an overall score, a final grade of 5.1 and per-criterion feedback](docs/demo.webp)
 
 > The public demo is deployed without a Gemini key, so it does not grade real submissions: it shows a sample report (a fictional, hand-written case, labelled as such on screen). To grade real work, run it locally with your own key.
 
@@ -27,7 +27,7 @@ Requires Node.js (CI uses Node 22) and [pnpm](https://pnpm.io/).
 git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review
 cd teaching_assistant_in_code_review
 pnpm install
-pnpm dev          # http://localhost:3000 — «Ver ejemplo» works without a key
+pnpm dev          # http://localhost:3000 — «View sample» works without a key
 ```
 
 To grade real submissions, create `.env.local` with your own Google Gemini key and restart `pnpm dev`:
@@ -50,6 +50,7 @@ Grading code by hand, repo by repo and student by student, is slow and inconsist
 - **Notebook-aware**: Jupyter notebooks (`.ipynb`) are parsed into readable cells.
 - **Chilean grading scale**: 1.0–7.0 grade; the report uses the standard 60 % passing threshold, and the scale function also supports 50 % and a proportional scale.
 - **Editable, downloadable report**: per-criterion score, summary, professionalism assessment and feedback; the instructor can edit scores and text before exporting to **PDF** or **Markdown**.
+- **English and Spanish UI**: the language follows the browser (Spanish for `es*`, English otherwise), can be switched with the EN/ES toggle and is remembered. Gemini writes the report in the selected language; the bundled rubric templates are in Spanish, as used in real courses.
 
 ## Architecture
 
@@ -64,6 +65,7 @@ Grading code by hand, repo by repo and student by student, is slow and inconsist
 ├── App.tsx                 # Main application
 ├── components/             # UI (form, report, per-criterion items)
 ├── hooks/                  # Evaluation hook (orchestrates the pipeline)
+├── i18n/                   # English/Spanish UI texts and language selection
 ├── demo/                   # Sample report for the no-key demo
 ├── services/
 │   ├── geminiService.ts    # Evaluation with Gemini against the rubric
@@ -75,10 +77,10 @@ Grading code by hand, repo by repo and student by student, is slow and inconsist
 
 ## Tests
 
-The logic that decides the grade is covered by automated tests: the Chilean scale (60 %, 50 % and proportional), rubric parsing, notebook formatting, feedback sanitisation and the sample report. They don't call Gemini and need no key.
+The logic that decides the grade is covered by automated tests: the Chilean scale (60 %, 50 % and proportional), rubric parsing, notebook formatting, feedback sanitisation, the sample report and the English/Spanish texts (matching keys, language detection, toggle). They don't call Gemini and need no key.
 
 ```bash
-pnpm test        # 28 tests with Vitest
+pnpm test        # 36 tests with Vitest
 pnpm typecheck   # TypeScript types
 pnpm build       # production build
 ```
