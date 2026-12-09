@@ -1,0 +1,105 @@
+# AI Code Reviewer — Revisor de Código con IA
+
+[English](README.md) · **Español**
+
+Aplicación web para docentes que evalúa código de estudiantes contra una rúbrica con Google Gemini: entrega puntaje por criterio, retroalimentación accionable y nota final en escala chilena (1.0–7.0).
+
+[![CI](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/ci.yml)
+[![Demo en GitHub Pages](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/pages.yml/badge.svg)](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/pages.yml)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg?style=flat-square)](LICENSE)
+
+### [▶ Prueba la demo en vivo (sin clave de API)](https://giocrisrai.github.io/teaching_assistant_in_code_review/)
+
+Abre la demo y pulsa **«Ver ejemplo»** para ver un informe completo.
+
+![Demo: al pulsar «Ver ejemplo» se carga un informe de ejemplo con puntaje general, nota final 5.1 y retroalimentación por criterio](docs/demo.webp)
+
+> La demo pública se publica sin clave de Gemini, así que no evalúa entregas reales: muestra un informe de ejemplo (caso ficticio escrito a mano, señalado como tal en pantalla). Para evaluar entregas, ejecútala en local con tu clave.
+
+## Inicio rápido
+
+Requiere Node.js (la CI usa Node 22) y [pnpm](https://pnpm.io/).
+
+```bash
+git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review
+cd teaching_assistant_in_code_review
+pnpm install
+pnpm dev          # http://localhost:3000 — «Ver ejemplo» funciona sin clave
+```
+
+Para evaluar entregas reales, crea `.env.local` con tu propia clave de Google Gemini y reinicia `pnpm dev`:
+
+```bash
+GEMINI_API_KEY=tu-clave
+```
+
+---
+
+## Qué resuelve
+
+Corregir código a mano —repo por repo, alumno por alumno— es lento y poco consistente. Esta herramienta automatiza la primera pasada de evaluación: aplica la misma rúbrica a todas las entregas, redacta retroalimentación personalizada y calcula la nota en la escala chilena 1.0–7.0. El docente revisa y ajusta, en vez de partir de cero.
+
+## Qué hace
+
+- **Dos fuentes**: un **repositorio de GitHub** (vía API, con token opcional para repos privados) o un archivo **ZIP** subido.
+- **Documentos complementarios**: archivos PDF, DOCX y PPTX opcionales (informes, presentaciones) se leen e incluyen en la evaluación.
+- **Evaluación con rúbrica**: Gemini (`gemini-2.5-flash`) evalúa el código contra los criterios que definas; incluye ocho plantillas de rúbrica y la rúbrica es editable.
+- **Soporta notebooks**: los Jupyter (`.ipynb`) se convierten en celdas legibles.
+- **Nota en escala chilena**: 1.0–7.0; el informe usa la exigencia estándar de 60 %, y la función de escala también admite 50 % y escala proporcional.
+- **Informe editable y descargable**: puntaje por criterio, resumen, evaluación de profesionalismo y retroalimentación; el docente puede corregir puntajes y textos antes de exportar a **PDF** o **Markdown**.
+
+## Arquitectura
+
+| Capa | Tecnología |
+|------|-----------|
+| Frontend | React 19 + TypeScript + Vite |
+| Motor de IA | Google Gemini (`@google/genai`) |
+| Ingesta | GitHub API · JSZip (ZIP) · pdf.js (PDF) · extracción de texto DOCX/PPTX |
+| Salida | Informe en pantalla + exportación a PDF (jsPDF) y Markdown |
+
+```
+├── App.tsx                 # Aplicación principal
+├── components/             # UI (formulario, informe, criterios)
+├── hooks/                  # Hook de evaluación (orquesta el proceso)
+├── demo/                   # Informe de ejemplo para la demo sin clave
+├── services/
+│   ├── geminiService.ts    # Evaluación con Gemini contra la rúbrica
+│   ├── githubService.ts    # Ingesta de repositorios de GitHub
+│   └── zipService.ts       # Ingesta de ZIP
+├── utils/                  # Escala de notas, rúbrica, notebooks, exportación
+└── types.ts                # Modelo (EvaluationResult, rúbrica, escala)
+```
+
+## Pruebas
+
+La lógica que decide la nota tiene pruebas automáticas: la escala chilena (60 %, 50 % y proporcional), la lectura de criterios de la rúbrica, el formateo de notebooks, el saneamiento de la retroalimentación y el informe de ejemplo. No llaman a Gemini ni necesitan clave.
+
+```bash
+pnpm test        # 28 pruebas con Vitest
+pnpm typecheck   # tipos de TypeScript
+pnpm build       # compilación de producción
+```
+
+La CI ejecuta las tres en cada push y pull request a `main`.
+
+## Nota de seguridad
+
+**La retroalimentación del modelo se sanea antes de mostrarse.** El texto que devuelve Gemini depende del código del estudiante, así que es contenido no confiable: una entrega puede incluir texto que empuje al modelo a emitir HTML. Todo pasa por DOMPurify antes de llegar a la página, lo que elimina scripts, manejadores de eventos y enlaces `javascript:` (ver `utils/feedbackHtml.ts` y sus pruebas).
+
+La clave de Gemini se inyecta en el bundle del navegador en tiempo de compilación (`vite.config.ts`). Eso sirve para uso local o en una red de confianza. **No publiques esta aplicación en internet con tu clave**: cualquiera podría extraerla. Para un despliegue público, mueve la llamada a Gemini a un backend que guarde la clave. Por eso la demo de GitHub Pages se compila sin clave.
+
+## Contexto
+
+Prototipo independiente que explora la **IA generativa aplicada a la evaluación educativa**, una de mis líneas de investigación aplicada (IA para educación). Construido con Google Gemini para demostrar un pipeline de corrección automática multi-fuente con retroalimentación efectiva.
+
+## Autor
+
+**Giocrisrai Godoy Bonillo** — AI Engineer · IA aplicada a educación e investigación
+· [giocrisrai.com](https://giocrisrai.com) · [github.com/Giocrisrai](https://github.com/Giocrisrai) · [linkedin.com/in/giocrisrai](https://www.linkedin.com/in/giocrisrai)
+
+## Licencia
+
+[MIT](LICENSE)

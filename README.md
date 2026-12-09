@@ -1,88 +1,105 @@
-# AI Code Reviewer — Asistente de IA para evaluación de código con rúbrica
+# AI Code Reviewer
 
-> **English summary.** Web app that grades student code with AI against a rubric. It ingests work from a GitHub repository or a ZIP/RAR file, evaluates it with Google Gemini, and returns per-criterion scores, actionable feedback and a final grade on the Chilean 1.0–7.0 scale, exportable to PDF. React 19 + TypeScript + Vite. It automates the first grading pass; the instructor reviews the result. The rest of this document is in Spanish.
+**English** · [Español](README.es.md)
 
-Aplicación web que **evalúa entregas de código de estudiantes con IA**: ingesta el trabajo desde un repositorio de GitHub o un archivo comprimido, lo analiza contra una **rúbrica**, y entrega puntaje por criterio, retroalimentación accionable y **nota final en escala chilena (1.0–7.0)**. Reduce la carga de corrección del docente y estandariza la retroalimentación.
+A web app for instructors that grades student code against a rubric with Google Gemini, returning per-criterion scores, actionable feedback and a final grade on the Chilean 1.0–7.0 scale.
 
 [![CI](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/ci.yml)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Demo on GitHub Pages](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/pages.yml/badge.svg)](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/pages.yml)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg?style=flat-square)](LICENSE)
 
-**[▶ Demo en vivo](https://giocrisrai.github.io/teaching_assistant_in_code_review/)** — pulsa «Ver ejemplo» para ver un informe completo sin necesidad de clave.
+### [▶ Try the live demo (no API key)](https://giocrisrai.github.io/teaching_assistant_in_code_review/)
 
-![Demo: del formulario al informe de evaluación con nota en escala chilena](docs/demo.gif)
+Open the demo and click **«Ver ejemplo»** to see a complete sample report. The interface is in Spanish.
 
-> La demo pública se publica sin clave de Gemini, así que no evalúa entregas reales: muestra un informe de ejemplo (caso ficticio, señalado como tal en pantalla). Para evaluar entregas, ejecútala en local con tu clave.
+![Demo: clicking «Ver ejemplo» loads a sample evaluation report with an overall score, a final grade of 5.1 and per-criterion feedback](docs/demo.webp)
+
+> The public demo is deployed without a Gemini key, so it does not grade real submissions: it shows a sample report (a fictional, hand-written case, labelled as such on screen). To grade real work, run it locally with your own key.
+
+## Quickstart
+
+Requires Node.js (CI uses Node 22) and [pnpm](https://pnpm.io/).
+
+```bash
+git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review
+cd teaching_assistant_in_code_review
+pnpm install
+pnpm dev          # http://localhost:3000 — «Ver ejemplo» works without a key
+```
+
+To grade real submissions, create `.env.local` with your own Google Gemini key and restart `pnpm dev`:
+
+```bash
+GEMINI_API_KEY=your-key-here
+```
 
 ---
 
-## Qué resuelve
+## The problem it solves
 
-Corregir código a mano —repo por repo, alumno por alumno— es lento y poco consistente. Esta herramienta automatiza la primera pasada de evaluación: aplica la misma rúbrica a todas las entregas, entrega retroalimentación personalizada y calcula la nota en la escala chilena con el nivel de exigencia configurable. El docente revisa y ajusta, en vez de partir de cero.
+Grading code by hand, repo by repo and student by student, is slow and inconsistent. This tool automates the first grading pass: it applies the same rubric to every submission, writes personalised feedback and computes the grade on the Chilean 1.0–7.0 scale. The instructor reviews and adjusts instead of starting from scratch.
 
-## Qué hace
+## What it does
 
-- **Ingesta multi-fuente** — evalúa desde un **repositorio de GitHub** (vía API) o un **archivo comprimido** (ZIP/RAR) subido.
-- **Evaluación con rúbrica** — analiza el código con **Google Gemini** contra los criterios que definas.
-- **Soporta notebooks** — parsea Jupyter (`.ipynb`), además de código y PDF.
-- **Nota en escala chilena** — calcula la nota 1.0–7.0 con exigencia configurable (60% / 50%).
-- **Informe descargable** — puntaje por criterio, resumen, evaluación de profesionalismo y feedback, exportable a **PDF**.
+- **Two ways in**: a **GitHub repository** (via the GitHub API, with an optional token for private repos) or an uploaded **ZIP** file.
+- **Supplementary documents**: optional PDF, DOCX and PPTX files (reports, slides) are read and included in the evaluation.
+- **Rubric-based evaluation**: Gemini (`gemini-2.5-flash`) scores the code against the criteria you define; eight rubric templates are included and the rubric is editable.
+- **Notebook-aware**: Jupyter notebooks (`.ipynb`) are parsed into readable cells.
+- **Chilean grading scale**: 1.0–7.0 grade; the report uses the standard 60 % passing threshold, and the scale function also supports 50 % and a proportional scale.
+- **Editable, downloadable report**: per-criterion score, summary, professionalism assessment and feedback; the instructor can edit scores and text before exporting to **PDF** or **Markdown**.
 
-## Arquitectura
+## Architecture
 
-| Capa | Tecnología |
-|------|-----------|
+| Layer | Technology |
+|-------|-----------|
 | Frontend | React 19 + TypeScript + Vite |
-| Motor de IA | Google Gemini (`@google/genai`) |
-| Ingesta | GitHub API · JSZip (ZIP) · descompresión RAR · pdf.js (PDF) |
-| Salida | Informe en pantalla + exportación a PDF (jsPDF) |
+| AI engine | Google Gemini (`@google/genai`) |
+| Ingestion | GitHub API · JSZip (ZIP) · pdf.js (PDF) · DOCX/PPTX text extraction |
+| Output | On-screen report + PDF (jsPDF) and Markdown export |
 
 ```
-├── App.tsx                 # Aplicación principal
-├── components/             # UI (formularios, informe, resultados)
-├── hooks/                  # Hook de análisis (orquesta la evaluación)
+├── App.tsx                 # Main application
+├── components/             # UI (form, report, per-criterion items)
+├── hooks/                  # Evaluation hook (orchestrates the pipeline)
+├── demo/                   # Sample report for the no-key demo
 ├── services/
-│   ├── geminiService.ts    # Evaluación con Gemini contra la rúbrica
-│   ├── githubService.ts    # Ingesta de repositorios de GitHub
-│   ├── zipService.ts       # Ingesta de ZIP
-│   └── rarService.ts       # Ingesta de RAR
-└── types.ts                # Modelo (EvaluationResult, rúbrica, escala)
+│   ├── geminiService.ts    # Evaluation with Gemini against the rubric
+│   ├── githubService.ts    # GitHub repository ingestion
+│   └── zipService.ts       # ZIP ingestion
+├── utils/                  # Grading scale, rubric parser, notebooks, exports
+└── types.ts                # Model (EvaluationResult, rubric, scale)
 ```
 
-## Inicio rápido
+## Tests
 
-**Requisitos:** Node.js + una API key de Google Gemini.
+The logic that decides the grade is covered by automated tests: the Chilean scale (60 %, 50 % and proportional), rubric parsing, notebook formatting, feedback sanitisation and the sample report. They don't call Gemini and need no key.
 
 ```bash
-npm install
-# Define GEMINI_API_KEY en .env.local
-npm run dev
+pnpm test        # 28 tests with Vitest
+pnpm typecheck   # TypeScript types
+pnpm build       # production build
 ```
 
-## Contexto
+CI runs all three on every push and pull request to `main`.
 
-Prototipo independiente que explora la **IA generativa aplicada a la evaluación educativa** — una de mis líneas de investigación aplicada (IA para educación). Construido con Google Gemini para demostrar un pipeline de corrección automática multi-fuente con retroalimentación efectiva.
+## Security note
 
-## Autor
+**Model feedback is sanitised before it is rendered.** Gemini's output depends on the student's code, so it is untrusted content: a submission can contain text that nudges the model into emitting HTML. Everything goes through DOMPurify before it reaches the page, which strips scripts, event handlers and `javascript:` links (see `utils/feedbackHtml.ts` and its tests).
 
-👤 **Giocrisrai Godoy Bonillo** — AI Engineer · IA aplicada a educación e investigación
+The Gemini key is injected into the browser bundle at build time (`vite.config.ts`). That is fine for local use or a trusted network. **Do not publish this app on the internet with your key**: anyone could extract it. For a public deployment, move the Gemini call to a backend that holds the key. The GitHub Pages demo is built without a key for this reason.
+
+## Context
+
+An independent prototype exploring **generative AI applied to educational assessment**, one of my applied research lines (AI for education). Built with Google Gemini to demonstrate a multi-source automatic grading pipeline with effective feedback.
+
+## Author
+
+**Giocrisrai Godoy Bonillo** — AI Engineer · applied AI for education and research
 · [giocrisrai.com](https://giocrisrai.com) · [github.com/Giocrisrai](https://github.com/Giocrisrai) · [linkedin.com/in/giocrisrai](https://www.linkedin.com/in/giocrisrai)
 
-## Pruebas
+## License
 
-La lógica que decide la nota tiene pruebas automáticas: el cálculo de la escala chilena (60 %, 50 % y proporcional), la lectura de criterios de la rúbrica y el formateo de notebooks. No llaman a Gemini ni necesitan clave.
-
-```bash
-pnpm install
-pnpm test        # 28 pruebas con Vitest
-pnpm typecheck   # tipos de TypeScript
-```
-
-## Nota de seguridad
-
-**La retroalimentación del modelo se sanea antes de mostrarse.** El texto que devuelve Gemini depende del código del estudiante, así que es contenido no confiable: una entrega puede incluir texto que empuje al modelo a emitir HTML. Todo pasa por DOMPurify antes de llegar a la página, lo que elimina scripts, manejadores de eventos y enlaces `javascript:` (ver `utils/feedbackHtml.ts` y sus pruebas).
-
-La clave de Gemini se inyecta en el bundle del navegador en tiempo de compilación (`vite.config.ts`). Eso sirve para uso local o en una red de confianza. **No publiques esta aplicación en internet con tu clave**: cualquiera podría extraerla. Para un despliegue público, mueve la llamada a Gemini a un backend que guarde la clave.
+[MIT](LICENSE)
