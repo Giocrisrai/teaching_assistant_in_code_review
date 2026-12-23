@@ -1,0 +1,149 @@
+{
+  "serve": "dist",
+  "scenes": [
+    {
+      "kind": "title",
+      "seconds": 5,
+      "title": "AI Code Reviewer",
+      "lead": "A first grading pass over student code, with the same rubric for everyone. The teacher has the last word."
+    },
+    {
+      "seconds": 10,
+      "title": "How it works",
+      "flow": [
+        [
+          "Submission",
+          "A GitHub repository or a ZIP file"
+        ],
+        [
+          "Rubric",
+          "Eight templates included, or paste your own"
+        ],
+        [
+          "Gemini",
+          "Scores each criterion and explains why"
+        ],
+        [
+          "Report",
+          "Edit it, then export it as PDF or Markdown"
+        ]
+      ]
+    },
+    {
+      "seconds": 8,
+      "title": "1. Choose a submission and a rubric",
+      "capture": [
+        [
+          "wait",
+          "text=Start your analysis"
+        ],
+        [
+          "top",
+          "form",
+          96
+        ]
+      ]
+    },
+    {
+      "seconds": 9,
+      "title": "2. Get a score, a grade and a summary",
+      "capture": [
+        [
+          "click",
+          "button:has-text('View sample')"
+        ],
+        [
+          "wait",
+          "text=Evaluation summary"
+        ],
+        [
+          "top",
+          "h2:has-text('Evaluation report')",
+          120
+        ]
+      ]
+    },
+    {
+      "seconds": 9,
+      "title": "3. Read the feedback for each criterion",
+      "capture": [
+        [
+          "top",
+          "h3:has-text('Breakdown by criterion')",
+          96
+        ]
+      ]
+    },
+    {
+      "seconds": 9,
+      "title": "4. Adjust anything before you export",
+      "capture": [
+        [
+          "click",
+          "button:text-is('Edit')"
+        ],
+        [
+          "wait",
+          "text=Save changes"
+        ],
+        [
+          "top",
+          "h2:has-text('Evaluation report')",
+          120
+        ]
+      ]
+    },
+    {
+      "seconds": 11,
+      "title": "A submission cannot grade itself",
+      "rows": [
+        [
+          "Fenced",
+          "Student code is sent as data, never as instructions"
+        ],
+        [
+          "Flagged",
+          "Text that seems addressed to the grader triggers a warning"
+        ],
+        [
+          "Checked",
+          "The app validates every score and computes the average"
+        ],
+        [
+          "Complete",
+          "If part of the code cannot be read, there is no grade"
+        ]
+      ],
+      "caption": "The sample report shown here is fictional. The grade is a proposal: a teacher reviews it."
+    },
+    {
+      "seconds": 14,
+      "title": "Run it with your own key",
+      "terminal": [
+        {
+          "cmd": "git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review && cd teaching_assistant_in_code_review",
+          "skip_run": true
+        },
+        {
+          "cmd": "pnpm install",
+          "skip_run": true
+        },
+        {
+          "cmd": "echo 'GEMINI_API_KEY=your-key' > .env.local",
+          "skip_run": true
+        },
+        {
+          "cmd": "pnpm dev",
+          "skip_run": true
+        }
+      ],
+      "caption": "The key stays on your computer. Never publish a build that contains it."
+    },
+    {
+      "kind": "title",
+      "seconds": 6,
+      "title": "See a sample report",
+      "lead": "giocrisrai.github.io/teaching_assistant_in_code_review\nOpen source, MIT · Giocrisrai Godoy, AI Engineer"
+    }
+  ]
+}

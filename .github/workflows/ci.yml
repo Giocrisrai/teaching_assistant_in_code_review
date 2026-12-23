@@ -14,7 +14,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # La versión de pnpm sale de "packageManager" en package.json.
@@ -27,3 +31,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build the image and check that it serves the app
+        run: |
+          docker build -t code-reviewer .
+          docker run -d --name web --read-only --tmpfs /tmp --cap-drop ALL -p 127.0.0.1:3000:8080 code-reviewer
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors localhost:3000/ | grep -q "Content-Security-Policy"

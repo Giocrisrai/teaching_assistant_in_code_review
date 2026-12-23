@@ -15,6 +15,8 @@ A web app for instructors that grades student code against a rubric with Google 
 
 Open the demo and click **«View sample»** to see a complete sample report. The interface is available in English and Spanish (EN/ES toggle in the header).
 
+**[▶ Watch the explainer video](https://giocrisrai.github.io/teaching_assistant_in_code_review/explainer.mp4)** — how it works and how to use it, rendered on every push from [`video/`](video/) by using this version.
+
 ![Demo: clicking «View sample» loads a sample evaluation report with an overall score, a final grade of 5.1 and per-criterion feedback](docs/demo.webp)
 
 > The public demo is deployed without a Gemini key, so it does not grade real submissions: it shows a sample report (a fictional, hand-written case, labelled as such on screen). To grade real work, run it locally with your own key.
@@ -28,6 +30,13 @@ git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review
 cd teaching_assistant_in_code_review
 pnpm install
 pnpm dev          # http://localhost:3000 — «View sample» works without a key
+```
+
+Or with Docker, on Linux, macOS or Windows:
+
+```bash
+docker build -t code-reviewer .
+docker run --rm -p 127.0.0.1:3000:8080 code-reviewer    # http://localhost:3000
 ```
 
 To grade real submissions, create `.env.local` with your own Google Gemini key and restart `pnpm dev`:

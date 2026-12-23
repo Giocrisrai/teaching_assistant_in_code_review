@@ -5,6 +5,8 @@
 Aplicación web para docentes que evalúa código de estudiantes contra una rúbrica con Google Gemini: entrega puntaje por criterio, retroalimentación accionable y nota final en escala chilena (1.0–7.0).
 
 [![CI](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/ci.yml)
+**[▶ Video explicativo (en inglés)](https://giocrisrai.github.io/teaching_assistant_in_code_review/explainer.mp4)**: cómo funciona y cómo usarlo. Se genera en cada push desde [`video/`](video/), usando esta misma versión.
+
 [![Demo en GitHub Pages](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/pages.yml/badge.svg)](https://github.com/Giocrisrai/teaching_assistant_in_code_review/actions/workflows/pages.yml)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -28,6 +30,13 @@ git clone https://github.com/Giocrisrai/teaching_assistant_in_code_review
 cd teaching_assistant_in_code_review
 pnpm install
 pnpm dev          # http://localhost:3000 — «Ver ejemplo» funciona sin clave
+```
+
+O con Docker, en Linux, macOS o Windows:
+
+```bash
+docker build -t code-reviewer .
+docker run --rm -p 127.0.0.1:3000:8080 code-reviewer    # http://localhost:3000
 ```
 
 Para evaluar entregas reales, crea `.env.local` con tu propia clave de Google Gemini y reinicia `pnpm dev`:
