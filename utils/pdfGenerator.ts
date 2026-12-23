@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
-import { marked } from 'marked';
 import type { EvaluationResult } from '../types';
 import { generateMarkdownReport, type ExportLabels } from './markdownGenerator';
+import { renderFeedbackHtml } from './feedbackHtml';
 import { es } from '../i18n/messages';
 
 /**
@@ -13,8 +13,8 @@ export async function generatePdfReport(result: EvaluationResult, repoName: stri
   try {
     const markdownContent = generateMarkdownReport(result, repoName, labels);
     
-    // Convert Markdown to HTML
-    const htmlContent = await marked.parse(markdownContent);
+    // Same sanitising as on screen: the text comes from the model.
+    const htmlContent = renderFeedbackHtml(markdownContent);
 
     // Create a new jsPDF instance
     const doc = new jsPDF({

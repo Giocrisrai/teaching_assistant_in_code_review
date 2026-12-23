@@ -115,6 +115,15 @@ export const EvaluationReport: React.FC<EvaluationReportProps> = ({ result, repo
                 )}
             </div>
         </div>
+
+        {result.warnings && result.warnings.length > 0 && (
+          <div role="alert" className="mb-6 p-4 bg-amber-950/40 border border-amber-600/60 rounded-lg text-sm text-amber-100">
+            <h3 className="font-semibold text-amber-300">{t.report.warningsTitle}</h3>
+            <ul className="mt-1 list-disc pl-5 space-y-1">
+              {result.warnings.map(warning => <li key={warning} className="wrap-break-word">{warning}</li>)}
+            </ul>
+          </div>
+        )}
         
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
             <div 

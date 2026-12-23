@@ -28,6 +28,12 @@ describe('renderFeedbackHtml', () => {
     expect(html).toContain('href="https://example.com/guia"');
   });
 
+  it('no carga imagenes ni estilos remotos', () => {
+    const html = renderFeedbackHtml('![x](https://evil.example/?d=1) <p style="background:url(https://evil.example)">hola</p>');
+    expect(html).not.toContain('evil.example');
+    expect(html).toContain('hola');
+  });
+
   it('devuelve cadena vacia sin texto', () => {
     expect(renderFeedbackHtml('')).toBe('');
   });

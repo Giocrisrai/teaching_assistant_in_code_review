@@ -86,6 +86,11 @@ export const es = {
     breakdown: 'Desglose por Criterio',
     scoreFor: (criterion: string) => `Puntaje de ${criterion}`,
     feedbackFor: (criterion: string) => `Retroalimentación de ${criterion}`,
+    warningsTitle: 'Revisa esto antes de usar la nota',
+    suspiciousFiles: (paths: string[]) =>
+      `Hay texto que parece dirigido a quien evalúa, o texto invisible, en: ${paths.join(', ')}. Puede ser legítimo; revísalo a mano.`,
+    criteriaMismatch: (got: number, expected: number) =>
+      `El informe trae ${got} criterios y la rúbrica tiene ${expected}: el promedio puede no ser correcto.`,
   },
   export: {
     title: (repoName: string) => `Reporte de Evaluación para: ${repoName}`,
@@ -136,6 +141,7 @@ export const es = {
       'Esta instancia no tiene una clave de Gemini configurada. Usa «Ver ejemplo» para conocer el informe, o ejecuta la aplicación en local con tu propia clave (ver README).',
     noJson: 'La respuesta de la IA no contenía un objeto JSON válido. Por favor, inténtalo de nuevo.',
     badJson: 'La IA devolvió un JSON con formato incorrecto. No se pudo procesar la evaluación.',
+    summaryFailed: 'No se pudo leer una parte del código, así que no se puso nota. Inténtalo de nuevo.',
     evaluationFailed: 'No se pudo completar la evaluación debido a un error con el servicio de IA.',
     details: (message: string) => ` Detalles: ${message}`,
     repoNotFound: 'Repositorio no encontrado. Verifica la URL o los permisos del token.',
@@ -240,6 +246,11 @@ export const en: Messages = {
     breakdown: 'Breakdown by criterion',
     scoreFor: (criterion: string) => `Score for ${criterion}`,
     feedbackFor: (criterion: string) => `Feedback for ${criterion}`,
+    warningsTitle: 'Check this before using the grade',
+    suspiciousFiles: (paths: string[]) =>
+      `Text that seems addressed to the grader, or invisible text, was found in: ${paths.join(', ')}. It may be legitimate; review it by hand.`,
+    criteriaMismatch: (got: number, expected: number) =>
+      `The report has ${got} criteria and the rubric has ${expected}: the average may be wrong.`,
   },
   export: {
     title: (repoName: string) => `Evaluation report for: ${repoName}`,
@@ -288,6 +299,7 @@ export const en: Messages = {
       'This instance has no Gemini key configured. Use «View sample» to see a report, or run the app locally with your own key (see the README).',
     noJson: 'The AI response did not contain a valid JSON object. Please try again.',
     badJson: 'The AI returned malformed JSON. The evaluation could not be processed.',
+    summaryFailed: 'Part of the code could not be read, so no grade was given. Please try again.',
     evaluationFailed: 'The evaluation could not be completed because of an error with the AI service.',
     details: (message: string) => ` Details: ${message}`,
     repoNotFound: 'Repository not found. Check the URL or the token permissions.',

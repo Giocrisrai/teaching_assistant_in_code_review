@@ -19,6 +19,8 @@ export interface EvaluationResult {
   professionalismSummary: string;
   report: EvaluationItem[];
   finalChileanGrade: number;
+  /** Avisos para quien evalúa; no se exportan con el informe. */
+  warnings?: string[];
 }
 
 // For parsing Jupyter notebooks

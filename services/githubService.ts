@@ -1,7 +1,7 @@
 import { msgs } from '../i18n/language';
 import type { GitHubFile } from '../types';
 import { base64Decode } from '../utils';
-import { RELEVANT_EXTENSIONS, IGNORED_PATTERNS } from '../constants';
+import { envFileWarningFor, isRelevantPath } from '../utils/submission';
 import { extractTextFromPdf } from '../utils/pdfParser';
 import { extractTextFromOfficeXml } from '../utils/officeParser';
 import { parseAndFormatNotebook } from '../utils/notebookParser';
@@ -71,11 +71,7 @@ async function listFilesWithToken(
     const treeData = await treeResponse.json();
 
     const allFiles = treeData.tree as { path: string, type: string, sha: string }[];
-    let envFileWarning = '';
-    
-    if (allFiles.some(file => file.path.endsWith('/.env') || file.path === '.env')) {
-        envFileWarning = "\n--- ALERTA DE SEGURIDAD CRÍTICA ---\nSe detectó un archivo `.env` en el repositorio. Este es un anti-patrón de seguridad grave, ya que expone secretos. Este hecho debe ser mencionado en el feedback y penalizado severamente en la categoría de 'Buenas Prácticas'.\n---------------------------------\n";
-    }
+    const envFileWarning = envFileWarningFor(allFiles.map(file => file.path));
 
     let repoFiles = allFiles.filter(item => item.type === 'blob');
     if (path) {
@@ -83,12 +79,7 @@ async function listFilesWithToken(
     }
     
     const relevantFiles = repoFiles
-        .filter(file => {
-          const lowerPath = file.path.toLowerCase();
-          const isIgnored = IGNORED_PATTERNS.some(pattern => lowerPath.startsWith(pattern) || lowerPath.endsWith(pattern));
-          const hasRelevantExtension = RELEVANT_EXTENSIONS.some(ext => lowerPath.endsWith(ext));
-          return !isIgnored && hasRelevantExtension;
-        })
+        .filter(file => isRelevantPath(file.path))
         .map(file => ({ path: file.path, sha: file.sha }));
     
     return { files: relevantFiles, repoName: repo, envFileWarning, defaultBranch: branchToUse! };
@@ -129,11 +120,7 @@ async function listFilesPublicRepo(
             if (treeResponse.ok) {
                 const treeData = await treeResponse.json();
                 const allFiles = treeData.tree as { path: string, type: string }[];
-                let envFileWarning = '';
-
-                if (allFiles.some(file => file.path.endsWith('/.env') || file.path === '.env')) {
-                    envFileWarning = "\n--- ALERTA DE SEGURIDAD CRÍTICA ---\nSe detectó un archivo `.env` en el repositorio. Este es un anti-patrón de seguridad grave, ya que expone secretos. Este hecho debe ser mencionado en el feedback y penalizado severamente en la categoría de 'Buenas Prácticas'.\n---------------------------------\n";
-                }
+                const envFileWarning = envFileWarningFor(allFiles.map(file => file.path));
 
                 let repoFiles = allFiles.filter(item => item.type === 'blob');
                 if (path) {
@@ -141,12 +128,7 @@ async function listFilesPublicRepo(
                 }
                 
                 const relevantFiles = repoFiles
-                    .filter(file => {
-                        const lowerPath = file.path.toLowerCase();
-                        const isIgnored = IGNORED_PATTERNS.some(pattern => lowerPath.startsWith(pattern) || lowerPath.endsWith(pattern));
-                        const hasRelevantExtension = RELEVANT_EXTENSIONS.some(ext => lowerPath.endsWith(ext));
-                        return !isIgnored && hasRelevantExtension;
-                    })
+                    .filter(file => isRelevantPath(file.path))
                     .map(file => ({ path: file.path })); 
                 
                 return { files: relevantFiles, repoName: repo, envFileWarning, defaultBranch: candidate };

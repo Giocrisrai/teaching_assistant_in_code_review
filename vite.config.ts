@@ -9,7 +9,8 @@ export default defineConfig(({ mode }) => {
       base: './',
       server: {
         port: 3000,
-        host: '0.0.0.0',
+        // Solo este equipo: el paquete lleva la clave de Gemini.
+        host: 'localhost',
       },
       plugins: [react(), tailwindcss()],
       define: {

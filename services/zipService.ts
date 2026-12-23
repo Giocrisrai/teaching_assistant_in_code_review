@@ -1,6 +1,6 @@
 import { msgs } from '../i18n/language';
 import type { GitHubFile } from '../types';
-import { RELEVANT_EXTENSIONS, IGNORED_PATTERNS } from '../constants';
+import { envFileWarningFor, isRelevantPath } from '../utils/submission';
 import { extractTextFromPdf } from '../utils/pdfParser';
 import { extractTextFromOfficeXml } from '../utils/officeParser';
 import { parseAndFormatNotebook } from '../utils/notebookParser';
@@ -17,26 +17,15 @@ export async function extractFilesFromZip(zipFile: File): Promise<{ files: GitHu
     const jszip = new JSZip();
     const zip = await jszip.loadAsync(zipFile);
     const filePromises: Promise<GitHubFile | null>[] = [];
-    let envFileWarning = '';
+    const paths: string[] = [];
 
     // Remove the .zip extension for a cleaner repo name
     const repoName = zipFile.name.endsWith('.zip') ? zipFile.name.slice(0, -4) : zipFile.name;
 
     zip.forEach((relativePath, zipEntry) => {
-      const lowerPath = zipEntry.name.toLowerCase();
-      const isIgnored = IGNORED_PATTERNS.some(pattern => lowerPath.startsWith(pattern) || lowerPath.endsWith(pattern));
-
-      // Ignore directories, irrelevant extensions, and ignored patterns
-      if (zipEntry.dir || isIgnored || !RELEVANT_EXTENSIONS.some(ext => lowerPath.endsWith(ext))) {
-        return;
-      }
-      
-      // Check for .env file at the root of a potential project directory within the zip
-      // e.g. my-project/.env or just .env
-      const pathParts = zipEntry.name.split('/');
-      if (pathParts.length <= 2 && pathParts[pathParts.length - 1] === '.env') {
-           envFileWarning = "\n--- ALERTA DE SEGURIDAD CRÍTICA ---\nSe detectó un archivo `.env` en el archivo ZIP. Este es un anti-patrón de seguridad grave, ya que expone secretos. Este hecho debe ser mencionado en el feedback y penalizado severamente en la categoría de 'Buenas Prácticas'.\n---------------------------------\n";
-      }
+      if (zipEntry.dir) return;
+      paths.push(zipEntry.name);
+      if (!isRelevantPath(zipEntry.name)) return;
 
       const promise = (async (): Promise<GitHubFile | null> => {
         try {
@@ -68,7 +57,7 @@ export async function extractFilesFromZip(zipFile: File): Promise<{ files: GitHu
     const allFiles = await Promise.all(filePromises);
     const files = allFiles.filter((f): f is GitHubFile => f !== null);
 
-    return { files, repoName, envFileWarning };
+    return { files, repoName, envFileWarning: envFileWarningFor(paths) };
 
   } catch (error) {
     console.error("Error al procesar el archivo ZIP:", error);
