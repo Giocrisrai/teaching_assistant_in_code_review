@@ -2,7 +2,7 @@ import type { GoogleGenAI } from "@google/genai";
 import type { GitHubFile, EvaluationResult } from '../types';
 import { msgs, type Lang } from '../i18n/language';
 import { toEvaluationResult } from '../utils/evaluationResult';
-import { getCriteriaFromRubric } from '../utils/rubricParser';
+import { compareCriteria } from '../utils/rubricParser';
 import { UNTRUSTED_RULE, fence, findSuspiciousFiles } from '../utils/untrusted';
 
 // Per instructions, initialize the client with the API key from environment variables.
@@ -265,6 +265,7 @@ ${contextSpecificInstruction}
 6.  **Justificación Cuantitativa:** Justifica cada puntaje. Si asignas 80/100, explica qué faltó para alcanzar el 100 según la información disponible.
 7.  **Formato JSON Obligatorio:** Tu respuesta DEBE ser un único objeto JSON válido. No incluyas texto, markdown, o "backticks" (como \`\`\`json) alrededor del objeto JSON.
 8.  **Cálculo de Puntajes:**
+    -   El 'report' lleva exactamente un elemento por cada título de nivel 2 (\`##\`) de la rúbrica, y su 'criterion' es una copia literal de ese título.
     -   El 'score' para cada criterio debe estar entre 0 y 100.
     -   El 'overallScore' debe ser el promedio exacto de los 'score' de todos los criterios.
     -   La 'finalChileanGrade' se calcula como \`((overallScore / 100) * 6) + 1\`. No la redondees aquí, solo el cálculo directo.
@@ -335,11 +336,9 @@ Por favor, evalúa el proyecto basándote en la rúbrica y los resúmenes de los
     result.warnings = [];
     const suspicious = findSuspiciousFiles(files);
     if (suspicious.length > 0) result.warnings.push(t.report.suspiciousFiles(suspicious));
-    const expected = getCriteriaFromRubric(rubric).length;
-    // Los hackathones excluyen a propósito la categoría de presentación.
-    if (!contextSpecificInstruction && result.report.length !== expected) {
-      result.warnings.push(t.report.criteriaMismatch(result.report.length, expected));
-    }
+    const { missing, extra } = compareCriteria(rubric, result.report.map(item => item.criterion));
+    if (missing.length > 0) result.warnings.push(t.report.missingCriteria(missing));
+    if (extra.length > 0) result.warnings.push(t.report.extraCriteria(extra));
 
     return result;
 

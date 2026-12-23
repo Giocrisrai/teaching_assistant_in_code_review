@@ -34,6 +34,21 @@ describe('renderFeedbackHtml', () => {
     expect(html).toContain('hola');
   });
 
+  it.each([
+    '<table background="https://evil.example"><tr><td background="https://evil.example">hola</td></tr></table>',
+    '<svg><image href="https://evil.example"/></svg> hola',
+    '<video poster="https://evil.example"></video> hola',
+    '<link rel="stylesheet" href="https://evil.example"> hola',
+  ])('no deja nada que se cargue solo: %s', entrada => {
+    const html = renderFeedbackHtml(entrada);
+    expect(html).not.toContain('evil.example');
+    expect(html).toContain('hola');
+  });
+
+  it('conserva las tablas de Markdown', () => {
+    expect(renderFeedbackHtml('| a | b |\n|---|---|\n| 1 | 2 |')).toContain('<td>1</td>');
+  });
+
   it('devuelve cadena vacia sin texto', () => {
     expect(renderFeedbackHtml('')).toBe('');
   });

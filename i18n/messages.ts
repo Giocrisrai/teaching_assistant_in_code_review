@@ -89,8 +89,10 @@ export const es = {
     warningsTitle: 'Revisa esto antes de usar la nota',
     suspiciousFiles: (paths: string[]) =>
       `Hay texto que parece dirigido a quien evalúa, o texto invisible, en: ${paths.join(', ')}. Puede ser legítimo; revísalo a mano.`,
-    criteriaMismatch: (got: number, expected: number) =>
-      `El informe trae ${got} criterios y la rúbrica tiene ${expected}: el promedio puede no ser correcto.`,
+    missingCriteria: (names: string[]) =>
+      `Faltan criterios de la rúbrica, así que el promedio puede no ser correcto: ${names.join('; ')}.`,
+    extraCriteria: (names: string[]) =>
+      `Hay criterios repetidos o que no están en la rúbrica, y alteran el promedio: ${names.join('; ')}.`,
   },
   export: {
     title: (repoName: string) => `Reporte de Evaluación para: ${repoName}`,
@@ -249,8 +251,10 @@ export const en: Messages = {
     warningsTitle: 'Check this before using the grade',
     suspiciousFiles: (paths: string[]) =>
       `Text that seems addressed to the grader, or invisible text, was found in: ${paths.join(', ')}. It may be legitimate; review it by hand.`,
-    criteriaMismatch: (got: number, expected: number) =>
-      `The report has ${got} criteria and the rubric has ${expected}: the average may be wrong.`,
+    missingCriteria: (names: string[]) =>
+      `Rubric criteria are missing, so the average may be wrong: ${names.join('; ')}.`,
+    extraCriteria: (names: string[]) =>
+      `Some criteria are repeated or not in the rubric, which changes the average: ${names.join('; ')}.`,
   },
   export: {
     title: (repoName: string) => `Evaluation report for: ${repoName}`,

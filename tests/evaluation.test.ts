@@ -10,8 +10,9 @@ import { evaluateRepoWithGemini } from '../services/geminiService';
 import { es } from '../i18n/messages';
 
 const RUBRICA = '## 1. Código (50%)\n## 2. Pruebas (50%)';
+const NOMBRES = ['1. Código (50%)', '2. Pruebas (50%)'];
 const informe = (scores: number[]) => ({
-  text: JSON.stringify({ report: scores.map(score => ({ criterion: 'c', score, feedback: 'f' })) }),
+  text: JSON.stringify({ report: scores.map((score, i) => ({ criterion: NOMBRES[i], score, feedback: 'f' })) }),
 });
 const evaluar = (content: string) =>
   evaluateRepoWithGemini([{ path: 'main.py', content }], RUBRICA, '', () => {}, 'es');
